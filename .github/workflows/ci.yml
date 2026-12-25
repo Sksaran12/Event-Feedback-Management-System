@@ -1,0 +1,35 @@
+# Proposed CI workflow. Inactive until a GitHub repository is approved and a remote exists.
+# No deployment, secrets, or write permissions are configured. Least privilege only.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - run: npm run test:integration
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: npm run test:a11y
+      - run: npm run security:audit
+      - run: npm run security:secrets
+      - run: npm run validate:scaffold
+      # validate:release is intentionally NOT run here; it fails closed until G5/G6 evidence exists.

@@ -1,0 +1,20 @@
+{
+  "name": "@event-feedback/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vite + vanilla TypeScript frontend for the Event Feedback Management System (G0 skeleton).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@event-feedback/contracts": "*"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3",
+    "vite": "^8.4.6"
+  }
+}

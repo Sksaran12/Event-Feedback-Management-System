@@ -1,0 +1,187 @@
+{
+  "$comment": "Project-defined skill and MCP audit manifest (JSON). No native Ponytail or RTK tool exists in this workspace; this file is not interpreted by any tool. No secret values or tokens are stored here.",
+  "schemaVersion": "1.0.0",
+  "lastAuditedAt": "2026-12-25",
+  "environment": {
+    "workspace": "F:\\WEB_DEVELOPMENT_COURSE\\My PROJECT\\Event Feedback Management System",
+    "platform": "win32",
+    "agentRuntime": "OpenCode CLI 2.6.7",
+    "node": "v22.23.2",
+    "npm": "11.6.2",
+    "git": "2.55.0.windows.3",
+    "python": "3.14.0",
+    "projectPhase": "G0 SCAFFOLD ONLY"
+  },
+  "tools": {
+    "ponytail": {
+      "status": "not_available",
+      "detail": "No ponytail command on PATH and no official documentation discovered for a tool of this name. No CLI, plugin, syntax, or install was invented."
+    },
+    "rtk": {
+      "status": "not_available",
+      "detail": "No rtk command on PATH and no official documentation discovered. This manifest uses a project-defined JSON format instead."
+    }
+  },
+  "skills": [
+    {
+      "id": "opencode",
+      "source": "OpenCode built-in",
+      "status": "available",
+      "purpose": "OpenCode configuration, CLI, skills, troubleshooting guidance.",
+      "approvedUsage": "Approved for agent workflow/configuration questions; does not alter product scope."
+    },
+    {
+      "id": "report",
+      "source": "OpenCode built-in",
+      "status": "available",
+      "purpose": "Draft and publish OpenCode issue reports via GitHub CLI.",
+      "approvedUsage": "Not approved during G0; gh CLI is not installed; publishing anything requires owner authorization."
+    },
+    {
+      "id": "devrelay-*",
+      "source": "MCP devrelay-gateway (11 skills: challenges, community-wisdom, knowledge, mlh-organizer-applications, mlh-submissions, navigator, offers, organizing, publishing, sessions, sponsor-skills)",
+      "status": "available",
+      "purpose": "DEV/MLH community, event, and publishing helpers.",
+      "approvedUsage": "Not relevant to this project's product code. No project data or code may be sent to external community services without owner approval."
+    },
+    {
+      "id": "find-skills",
+      "source": "~/.agents/skills",
+      "status": "available",
+      "purpose": "Discover/install agent skills.",
+      "approvedUsage": "Not approved to install anything during G0; installation requires owner authorization."
+    },
+    {
+      "id": "gemini-api-dev",
+      "source": "~/.agents/skills",
+      "status": "available",
+      "purpose": "Guidance for Gemini API code.",
+      "approvedUsage": "Out of scope; no Gemini integration is approved for this project."
+    },
+    {
+      "id": "hallmark",
+      "source": "~/.agents/skills",
+      "status": "available",
+      "purpose": "Design guidance for new pages.",
+      "approvedUsage": "Reference only; no product UI implementation authorized at G0."
+    },
+    {
+      "id": "ui-ux-pro-max",
+      "source": "~/.opencode/skills via junction in ~/.config/opencode/skills (ui-ux-pro-max-cli 2.15.0)",
+      "status": "available",
+      "purpose": "UI/UX design intelligence (styles, palettes, typography, UX guidelines).",
+      "approvedUsage": "Reference guidance only for future UI phases; its scripts run local Python with no network calls. No generated dependency is approved without review."
+    },
+    {
+      "id": "design",
+      "source": "~/.opencode/skills (ui-ux-pro-max-cli)",
+      "status": "available",
+      "purpose": "Broad design workflows (brand, logo, CIP, slides, banners).",
+      "approvedUsage": "Reference only; requires external AI services for some actions, not approved."
+    },
+    {
+      "id": "design-system",
+      "source": "~/.opencode/skills (ui-ux-pro-max-cli)",
+      "status": "available",
+      "purpose": "Design tokens and component specs.",
+      "approvedUsage": "Reference only; not approved to modify project code at G0."
+    },
+    {
+      "id": "ui-styling",
+      "source": "~/.opencode/skills (ui-ux-pro-max-cli)",
+      "status": "available",
+      "purpose": "shadcn/ui and Tailwind guidance.",
+      "approvedUsage": "Not approved; project stack is vanilla TS + CSS (ADR-001). Adding shadcn/Tailwind requires an owner-approved ADR change."
+    },
+    {
+      "id": "brand",
+      "source": "~/.opencode/skills (ui-ux-pro-max-cli)",
+      "status": "available",
+      "purpose": "Brand voice and identity.",
+      "approvedUsage": "Reference only; no product work authorized at G0."
+    },
+    {
+      "id": "banner-design",
+      "source": "~/.opencode/skills (ui-ux-pro-max-cli)",
+      "status": "available",
+      "purpose": "Banner design guidance.",
+      "approvedUsage": "Reference only; not approved at G0."
+    },
+    {
+      "id": "slides",
+      "source": "~/.opencode/skills (ui-ux-pro-max-cli)",
+      "status": "available",
+      "purpose": "HTML presentation guidance.",
+      "approvedUsage": "Not applicable; not approved at G0."
+    },
+    {
+      "id": "21st",
+      "source": "21st CLI 2.0.5 (@21st-dev/cli) configured earlier on this machine",
+      "status": "available",
+      "purpose": "21st.dev canvas, component/screen search, UI review.",
+      "approvedUsage": "Not approved for product code. CLI sign-in was initiated earlier but not verified complete; requires external account and network."
+    }
+  ],
+  "mcpServers": [
+    {
+      "name": "devrelay-gateway",
+      "status": "available",
+      "source": "~/.config/opencode/opencode.json (mcp entry)",
+      "purpose": "Connects the agent to DEV/MLH community tools and knowledge documents.",
+      "requiredPermissions": "Network access to the gateway; external read/write actions only when a tool is invoked.",
+      "dataHandling": "Do not send repository secrets, private user data, or internal code to external services.",
+      "approvedUsage": "Unused for G0 product work; no product data transmitted."
+    },
+    {
+      "name": "shadcn",
+      "status": "not_available",
+      "source": "None active in this workspace",
+      "purpose": "shadcn/ui component registry access.",
+      "requiredPermissions": "Local npx process plus registry network access.",
+      "dataHandling": "Not applicable (not configured in current repository).",
+      "approvedUsage": "Not approved; an earlier project opencode.json configuring it is not present in this workspace."
+    }
+  ],
+  "localTools": [
+    { "name": "node", "version": "v22.23.2", "status": "available", "approvedUsage": "Runtime for scaffold, build, and tests." },
+    { "name": "npm", "version": "11.6.2", "status": "available", "approvedUsage": "Workspace installs, lockfile, scripts." },
+    { "name": "git", "version": "2.55.0.windows.3", "status": "available", "approvedUsage": "Local init/status/diff/ignore checks only; no push." },
+    { "name": "python", "version": "3.14.0", "status": "available", "approvedUsage": "Not required by this project; available on machine." },
+    { "name": "opencode", "version": "2.6.7 (@opencode/cli)", "status": "available", "approvedUsage": "Agent runtime." },
+    { "name": "typescript", "version": "6.0.3 (project devDependency)", "status": "available", "approvedUsage": "Strict typecheck/build via npm scripts." },
+    { "name": "eslint", "version": "10.17.0 (project devDependency)", "status": "available", "approvedUsage": "Lint gate via npm run lint." },
+    { "name": "prettier", "version": "3.10.3 (project devDependency)", "status": "available", "approvedUsage": "Format gate via npm run format:check." },
+    { "name": "vitest", "version": "5.1.2 (project devDependency)", "status": "available", "approvedUsage": "Unit/integration test runner." },
+    { "name": "playwright", "version": "1.66.1 (project devDependency)", "status": "available", "approvedUsage": "Browser and accessibility checks; browser binaries must be installed." },
+    { "name": "gh", "version": null, "status": "not_found", "approvedUsage": "Unavailable; no remote repository or publishing actions possible." },
+    { "name": "docker", "version": null, "status": "not_found", "approvedUsage": "Unavailable; no containerized deployment." },
+    { "name": "sqlite3-cli", "version": null, "status": "not_found", "approvedUsage": "Unavailable; not needed at G0 (no database yet)." },
+    { "name": "gitleaks/trufflehog", "version": null, "status": "not_found", "approvedUsage": "Unavailable; baseline heuristic scanner scripts/secret-scan.mjs used instead and disclosed as limited." }
+  ],
+  "approvedCapabilities": [
+    "Read/write files inside the authorized workspace only.",
+    "Initialize a local Git repository and create a local scaffold commit.",
+    "Install npm dependencies from the public registry and write package-lock.json.",
+    "Run local build, lint, typecheck, unit, integration, browser, accessibility, audit, and validation scripts.",
+    "Make outbound network requests for npm packages and verification of official documentation URLs."
+  ],
+  "permissionBoundaries": [
+    "No push, publish, deploy, or remote repository creation.",
+    "No implementation of Levels 1-5 during G0.",
+    "No installation of new skills, MCP servers, or global tools without owner authorization.",
+    "No transmission of project code, secrets, or user data to external MCP/community services.",
+    "No real credentials, .env files, SQLite database files, or test artifacts committed to Git."
+  ],
+  "findings": [
+    "No Ponytail or RTK tooling is installed; the audit manifest is a project-defined JSON document validated by scripts/validate-scaffold.mjs.",
+    "Available skills are mostly generic or external-service oriented; none is required to build Levels 1-5 of this project.",
+    "The UI design skill set (ui-ux-pro-max suite) was installed globally earlier; it is reference-only and not a runtime dependency of this repository.",
+    "Dedicated secret scanners (gitleaks/trufflehog) and container tooling (docker) are absent; gaps are recorded in blockers."
+  ],
+  "blockers": [
+    "No approved dedicated secret scanner or remote CI runner; CI workflow is proposed and has not executed remotely.",
+    "21st CLI sign-in was not verified complete; not used for this project.",
+    "Owner decisions ADR-005 (review access/privacy/retention) and ADR-007 (deployment) remain open."
+  ],
+  "nextAudit": "Re-audit before Level 4 integration acceptance, before G5/G6 release evaluation, and whenever the environment, skills, MCP servers, or tool configuration changes."
+}
