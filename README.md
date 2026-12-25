@@ -83,11 +83,18 @@ No real credentials belong in this repository.
 
 ## What exists now (Level 1)
 
+- **Design — editorial paper form:** warm paper background, ink text, serif display headings, one
+  vermilion accent, hairline rules and no cards/pills/shadows or external fonts. Masthead with
+  wordmark (EF) and inline nav; Home uses a two-column typographic hero with a three-column ruled
+  "How it works" section; Events is a full-width ruled list of rows (date · title/description ·
+  action); Feedback is a two-column layout with a paper-sheet form, numbered fields (01–03) and a
+  five-box rating scale. Fully responsive at 320px/tablet/desktop with visible focus and
+  reduced-motion support.
 - **Pages (hash-routed SPA in `apps/web`):**
   - Home (`#/home`): title, purpose, “How it works” steps, API status panel, active navigation.
-  - Events (`#/events`): four fictional sample events (`evt-seed-001` … `evt-seed-004`) with
-    dates, descriptions, a “Sample event” badge and per-event “Give feedback” links; empty state
-    branch covered by unit tests.
+  - Events (`#/events`): four fictional sample events (`evt-seed-001` … `evt-seed-004`) shown as
+    ruled rows with dates, descriptions, a “Sample event” label and per-event “Give feedback” links;
+    empty state branch covered by unit tests.
   - Feedback (`#/feedback`, optional `?event=evt-seed-002` preselects the event): accessible form
     with event select, 1–5 rating radios, trimmed comment (1–1,000 characters, live counter),
     focus-managed error summary, inline field errors, and a clearly labelled

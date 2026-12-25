@@ -50,7 +50,7 @@ product acceptance.
 | L1-E01 | `tests/e2e/navigation.spec.ts` | Home shows title, purpose, sample-data notice, active Home nav (`aria-current="page"`); titles per route | FR-01 |
 | L1-E02 | `tests/e2e/navigation.spec.ts` | Primary nav switches Events/Feedback/Home; focus moves to page `h1`; route announcer updates; `aria-current` follows page | FR-01, FR-10 |
 | L1-E03 | `tests/e2e/navigation.spec.ts` | Unknown hash route shows accessible not-found page, no active nav item, "Go to Home" recovers | FR-01 |
-| L1-E04 | `tests/e2e/navigation.spec.ts` | Events page shows 4 fictional sample events (`Sample event` badge, `<time datetime>`, titles) and "Give feedback" links; selecting one preselects the event on the feedback page | FR-02 |
+| L1-E04 | `tests/e2e/navigation.spec.ts` | Events page shows 4 fictional sample events as rows (`Sample event` label, `<time datetime>`, titles) and "Give feedback" links; selecting one preselects the event on the feedback page | FR-02 |
 | L1-E05 | `tests/e2e/feedback.spec.ts` | Empty submit shows focused error summary with 3 links + inline errors + `aria-invalid`; summary links focus the matching field without changing route; no preview | FR-03, FR-10 |
 | L1-E06 | `tests/e2e/feedback.spec.ts` | Whitespace-only comment rejected with one error; overlong (1,001) comment rejected and counter shows `1,001 / 1,000`; exactly 1,000 trimmed chars accepted; entries retained | FR-03 |
 | L1-E07 | `tests/e2e/feedback.spec.ts` | Valid submit (via Events → "Give feedback") shows focused "Preview only — your feedback was not sent or saved" with trimmed comment/rating/event; zero non-GET network requests | FR-03, FR-10 (honest non-persistence) |

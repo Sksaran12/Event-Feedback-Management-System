@@ -70,8 +70,8 @@
 - **Home page (`src/pages/home-page.ts`):** project title, purpose, "How it works" steps, about
   section, sample-data notice, and existing live API status panel (`#api-status`, `#health-status`).
 - **Events page (`src/pages/events-page.ts`):** four deterministic fictional sample events
-  (`evt-seed-001` … `evt-seed-004` in `src/data/sample-events.ts`) with title, date (`<time>`),
-  description, "Sample event" badge and per-event "Give feedback" links to
+  (`evt-seed-001` … `evt-seed-004` in `src/data/sample-events.ts`) shown as ruled rows with title,
+  date (`<time>`), description, "Sample event" label and per-event "Give feedback" links to
   `#/feedback?event=<id>`; empty-state branch implemented and unit tested.
 - **Feedback page (`src/pages/feedback-page.ts`):** event select, rating radios 1–5, comment
   textarea with live trimmed character counter (1–1,000 characters), `noValidate` form with
@@ -82,8 +82,13 @@
   zero non-GET requests).
 - **Safe DOM helpers (`src/lib/dom.ts`):** all dynamic content goes through `textContent`/
   `setAttribute`; no `innerHTML` with user/sample data.
-- **Styling (`src/styles/main.css`):** responsive layout at 320px/tablet/desktop, visible focus,
-  reduced-motion handling via `prefers-reduced-motion`, no external fonts or assets.
+- **Styling (`src/styles/main.css`):** editorial paper-form design (revised 2026-12-25 at owner
+  request — the first generic blue/slate card-grid pass was rejected as feeling AI-generated).
+  Warm paper background, ink text, system serif headings, one vermilion accent, hairline rules;
+  Home with typographic two-column hero + three-column ruled steps; Events as full-width ruled
+  rows; Feedback as two-column layout with paper-sheet form, numbered fields (01–03) and five-box
+  rating scale. No cards, pills, shadows, external fonts or assets. Responsive at
+  320px/tablet/desktop, visible focus, reduced-motion handling via `prefers-reduced-motion`.
 - **Tests added:** `tests/unit/web-foundation.test.ts` (sample data, router, events view state,
   validator boundaries), `tests/e2e/navigation.spec.ts` (home/nav/active state/not-found/events
   selection), `tests/e2e/feedback.spec.ts` (errors, summary focus links, whitespace/overlong/limit

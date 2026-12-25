@@ -8,7 +8,7 @@ import {
   type FeedbackFieldErrors,
   type ValidatedFeedback,
 } from '../features/feedback/validation';
-import { el, focusElementById } from '../lib/dom';
+import { el, focusElementById, type Child } from '../lib/dom';
 
 type FieldKey = keyof FeedbackFieldErrors;
 
@@ -19,6 +19,17 @@ const FIELD_FOCUS_IDS: Readonly<Record<FieldKey, string>> = {
   rating: 'feedback-rating-1',
   comment: 'feedback-comment',
 };
+
+function fieldLabel(number: string, text: string): Child[] {
+  return [
+    el('span', { className: 'field-no', text: number, attrs: { 'aria-hidden': 'true' } }),
+    document.createTextNode(text),
+  ];
+}
+
+function renderBriefItem(term: string, detail: string): HTMLElement {
+  return el('li', {}, [el('strong', { text: term }), el('span', { text: detail })]);
+}
 
 export function renderFeedbackPage(initialEventId = ''): HTMLElement {
   const events = listSampleEvents();
@@ -72,8 +83,8 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
       el('label', { className: 'rating-option', attrs: { for: radioId } }, [
         radio,
         el('span', { className: 'rating-option-text' }, [
-          el('strong', { text: String(rating) }),
-          el('span', { text: RATING_LABELS[rating] }),
+          el('strong', { className: 'rating-num', text: String(rating) }),
+          el('span', { className: 'rating-word', text: RATING_LABELS[rating] }),
         ]),
       ]),
     );
@@ -93,7 +104,7 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
       },
     },
     [
-      el('legend', { text: 'Rating' }),
+      el('legend', {}, fieldLabel('02', 'Rating')),
       el('p', {
         className: 'hint',
         text: 'Choose a score from 1 (Poor) to 5 (Excellent).',
@@ -139,7 +150,7 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
     attrs: { type: 'submit', id: 'feedback-submit' },
   });
   const resetButton = el('button', {
-    className: 'button button-secondary',
+    className: 'button button-quiet',
     text: 'Clear form',
     attrs: { type: 'button', id: 'feedback-reset' },
   });
@@ -147,14 +158,17 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
   const form = el(
     'form',
     {
-      className: 'card feedback-form',
+      className: 'feedback-form',
       attrs: { id: 'feedback-form', 'aria-labelledby': 'feedback-title' },
     },
     [
       messages,
-      el('p', { className: 'form-required-note', text: 'All fields are required.' }),
+      el('p', { className: 'form-meta' }, [
+        el('span', { text: 'Feedback form' }),
+        el('span', { text: 'All fields are required' }),
+      ]),
       el('div', { className: 'form-field' }, [
-        el('label', { text: 'Event', attrs: { for: 'feedback-event' } }),
+        el('label', { attrs: { for: 'feedback-event' } }, fieldLabel('01', 'Event')),
         el('p', {
           className: 'hint',
           text: 'Choose the event you attended.',
@@ -165,7 +179,7 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
       ]),
       ratingFieldset,
       el('div', { className: 'form-field' }, [
-        el('label', { text: 'Comment', attrs: { for: 'feedback-comment' } }),
+        el('label', { attrs: { for: 'feedback-comment' } }, fieldLabel('03', 'Comment')),
         el('p', { className: 'hint', attrs: { id: 'feedback-comment-hint' } }, [
           'Required. Enter 1 to 1,000 characters; leading and trailing spaces are removed. ',
           commentCount,
@@ -297,7 +311,7 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
     const preview = el(
       'section',
       {
-        className: 'notice notice-preview preview',
+        className: 'preview',
         attrs: {
           id: 'feedback-preview',
           role: 'status',
@@ -372,17 +386,35 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
 
   return el('div', { className: 'page page-feedback' }, [
     el('section', { attrs: { 'aria-labelledby': 'feedback-title' } }, [
-      el('p', { className: 'eyebrow', text: 'Feedback form' }),
-      el('h1', { text: 'Share your feedback', attrs: { id: 'feedback-title', tabindex: '-1' } }),
-      el('p', {
-        className: 'lead',
-        text: 'Choose an event, rate it from 1 to 5, and tell us what stood out. The form checks your entries before anything else happens.',
-      }),
-      el('p', {
-        className: 'notice notice-info',
-        text: 'Level 1 preview: this form validates in your browser only. Nothing is sent or saved yet; sending feedback to the backend arrives at Level 4.',
-      }),
-      form,
+      el('div', { className: 'feedback-layout' }, [
+        el('div', { className: 'feedback-intro' }, [
+          el('p', { className: 'kicker', text: 'Feedback form' }),
+          el('h1', {
+            text: 'Share your feedback',
+            attrs: { id: 'feedback-title', tabindex: '-1' },
+          }),
+          el('p', {
+            className: 'lead',
+            text: 'Choose an event, rate it from 1 to 5, and tell us what stood out. The form checks your answers in the browser before showing a preview.',
+          }),
+          el('div', { className: 'feedback-brief' }, [
+            el('h2', { text: 'Before you start' }),
+            el('ul', { className: 'brief-list' }, [
+              renderBriefItem('Event', 'Pick one from the sample list.'),
+              renderBriefItem('Rating', 'A score from 1 (poor) to 5 (excellent).'),
+              renderBriefItem(
+                'Comment',
+                '1 to 1,000 characters; spaces at either end are trimmed.',
+              ),
+            ]),
+          ]),
+          el('p', {
+            className: 'note',
+            text: 'Level 1 preview: this form runs entirely in your browser. Nothing is sent or saved yet — real submission arrives at Level 4.',
+          }),
+        ]),
+        form,
+      ]),
     ]),
   ]);
 }

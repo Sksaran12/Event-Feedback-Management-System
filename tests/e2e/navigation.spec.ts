@@ -11,9 +11,7 @@ test.describe('Level 1 home, navigation, and events', () => {
       page.getByRole('heading', { level: 1, name: 'Event Feedback Management System' }),
     ).toBeVisible();
     await expect(page.getByText('Collect honest attendee feedback for every event')).toBeVisible();
-    await expect(
-      page.getByText(/Level 1 preview: pages use fictional sample events/),
-    ).toBeVisible();
+    await expect(page.getByText(/Sample edition: events are fictional/)).toBeVisible();
 
     const nav = page.getByRole('navigation', { name: 'Primary' });
     await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
@@ -89,18 +87,18 @@ test.describe('Level 1 home, navigation, and events', () => {
 
     await expect(page).toHaveTitle('Events | Event Feedback Management System');
     await expect(page.getByRole('heading', { level: 1, name: 'Events' })).toBeVisible();
-    await expect(page.getByText(/Sample data only: every event below is fictional/)).toBeVisible();
+    await expect(page.getByText(/Fictional sample data only/)).toBeVisible();
 
-    const cards = page.locator('article.event-card');
-    await expect(cards).toHaveCount(4);
+    const rows = page.locator('article.event-row');
+    await expect(rows).toHaveCount(4);
     await expect(
-      cards.first().getByRole('heading', { level: 2, name: 'Community Tech Meetup' }),
+      rows.first().getByRole('heading', { level: 2, name: 'Community Tech Meetup' }),
     ).toBeVisible();
-    await expect(cards.first().locator('time')).toHaveAttribute('datetime', '2027-01-15');
-    await expect(cards.first().getByText('Sample event')).toBeVisible();
+    await expect(rows.first().locator('time')).toHaveAttribute('datetime', '2027-01-15');
+    await expect(rows.first().getByText('Sample event')).toBeVisible();
     await expect(page.getByRole('link', { name: /Give feedback for / })).toHaveCount(4);
 
-    await cards
+    await rows
       .nth(1)
       .getByRole('link', { name: 'Give feedback for Campus Web Dev Workshop' })
       .click();

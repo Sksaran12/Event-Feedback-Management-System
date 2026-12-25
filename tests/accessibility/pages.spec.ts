@@ -16,7 +16,7 @@ test.describe('Level 1 accessibility scans', () => {
 
   test('events page has no automatically detectable axe violations', async ({ page }) => {
     await page.goto('/#/events');
-    await expect(page.locator('article.event-card')).toHaveCount(4);
+    await expect(page.locator('article.event-row')).toHaveCount(4);
     await expectNoAxeViolations(page);
   });
 

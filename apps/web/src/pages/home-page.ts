@@ -32,10 +32,12 @@ async function refreshApiStatus(
 
 function createStatusPanel(): HTMLElement {
   const apiStatus = el('p', {
+    className: 'status-line',
     attrs: { id: 'api-status', role: 'status', 'aria-live': 'polite' },
     text: 'Checking API connection…',
   });
   const healthStatus = el('p', {
+    className: 'status-line',
     attrs: { id: 'health-status', role: 'status', 'aria-live': 'polite' },
     text: 'Checking API health…',
   });
@@ -53,68 +55,83 @@ function createStatusPanel(): HTMLElement {
   );
 }
 
+function renderStep(number: string, title: string, body: string): HTMLElement {
+  return el('li', { className: 'step' }, [
+    el('span', { className: 'step-number', text: number, attrs: { 'aria-hidden': 'true' } }),
+    el('h3', { text: title }),
+    el('p', { text: body }),
+  ]);
+}
+
 export function renderHomePage(): HTMLElement {
   return el('div', { className: 'page page-home' }, [
-    el('section', { className: 'hero', attrs: { 'aria-labelledby': 'home-title' } }, [
-      el('p', { className: 'eyebrow', text: 'Event feedback made simple' }),
-      el('h1', {
-        text: 'Event Feedback Management System',
-        attrs: { id: 'home-title', tabindex: '-1' },
-      }),
-      el('p', {
-        className: 'lead',
-        text: 'Collect honest attendee feedback for every event and review it in one clear place. This teaching project grows one level at a time, from static pages to a persistent full-stack app.',
-      }),
-      el('div', { className: 'hero-actions' }, [
-        el('a', {
-          className: 'button button-primary',
-          text: 'Browse events',
-          attrs: { href: '#/events' },
+    el('section', { className: 'home-hero', attrs: { 'aria-labelledby': 'home-title' } }, [
+      el('div', { className: 'home-hero-title' }, [
+        el('p', { className: 'kicker', text: 'A teaching project · Level 1 sample edition' }),
+        el(
+          'h1',
+          {
+            text: 'Event Feedback Management System',
+            attrs: { id: 'home-title', tabindex: '-1' },
+          },
+          [],
+        ),
+      ]),
+      el('div', { className: 'home-hero-aside' }, [
+        el('p', {
+          className: 'lead',
+          text: 'Collect honest attendee feedback for every event, then read it back in one clear place. The project grows one level at a time — from these pages to a real API and a persistent database.',
         }),
-        el('a', {
-          className: 'button button-secondary',
-          text: 'Share feedback',
-          attrs: { href: '#/feedback' },
+        el('div', { className: 'button-row' }, [
+          el('a', {
+            className: 'button button-primary',
+            text: 'Browse events',
+            attrs: { href: '#/events' },
+          }),
+          el('a', {
+            className: 'button button-quiet',
+            text: 'Share feedback',
+            attrs: { href: '#/feedback' },
+          }),
+        ]),
+        el('p', {
+          className: 'note home-note',
+          text: 'Sample edition: events are fictional and anything you type stays in this browser tab. Nothing is sent or saved yet.',
         }),
       ]),
-      el('p', {
-        className: 'notice notice-info',
-        text: 'Level 1 preview: pages use fictional sample events and feedback checks run only in your browser. Nothing is sent or saved yet.',
-      }),
     ]),
-    el('section', { className: 'section', attrs: { 'aria-labelledby': 'how-heading' } }, [
+    el('section', { className: 'home-section', attrs: { 'aria-labelledby': 'how-heading' } }, [
       el('h2', { text: 'How it works', attrs: { id: 'how-heading' } }),
       el('ol', { className: 'steps', attrs: { role: 'list' } }, [
-        el('li', { className: 'card step-card' }, [
-          el('span', { className: 'step-number', text: '01', attrs: { 'aria-hidden': 'true' } }),
-          el('h3', { text: 'Browse sample events' }),
-          el('p', {
-            text: 'Explore fictional events seeded for this demo, each with its date and a direct feedback link.',
-          }),
-        ]),
-        el('li', { className: 'card step-card' }, [
-          el('span', { className: 'step-number', text: '02', attrs: { 'aria-hidden': 'true' } }),
-          el('h3', { text: 'Share your feedback' }),
-          el('p', {
-            text: 'Pick an event, choose a rating from 1 to 5, and add a short comment. The form checks your entries before anything else happens.',
-          }),
-        ]),
-        el('li', { className: 'card step-card' }, [
-          el('span', { className: 'step-number', text: '03', attrs: { 'aria-hidden': 'true' } }),
-          el('h3', { text: 'Review responses' }),
-          el('p', {
-            text: 'Saved feedback and the organizer review view arrive once the backend and database levels are complete (Levels 2–4).',
-          }),
-        ]),
+        renderStep(
+          '01',
+          'Browse sample events',
+          'Four fictional events stand in for the real list, each with a date, a short description and a direct way to give feedback.',
+        ),
+        renderStep(
+          '02',
+          'Write your feedback',
+          'Pick the event, score it from 1 to 5 and leave a comment. The form checks your entries before moving on.',
+        ),
+        renderStep(
+          '03',
+          'Review saved responses',
+          'Once the backend and database levels are built, submitted feedback will be stored and shown to organizers here.',
+        ),
       ]),
     ]),
-    el('section', { className: 'section', attrs: { 'aria-labelledby': 'about-heading' } }, [
-      el('h2', { text: 'About this project', attrs: { id: 'about-heading' } }),
-      el('p', {
-        className: 'section-copy',
-        text: 'The finished MVP lets an attendee submit feedback for an event and lets an organizer review the saved responses. Everything you see at Level 1 is sample data; real persistence and the review view are built in later levels.',
-      }),
-      createStatusPanel(),
-    ]),
+    el(
+      'section',
+      { className: 'home-section home-about', attrs: { 'aria-labelledby': 'about-heading' } },
+      [
+        el('h2', { text: 'About this project', attrs: { id: 'about-heading' } }),
+        el('div', {}, [
+          el('p', {
+            text: 'The finished MVP lets an attendee leave feedback for an event and lets an organizer review every saved response. These pages are the first step: the full flow — API, SQLite storage and the review view — is added level by level.',
+          }),
+          createStatusPanel(),
+        ]),
+      ],
+    ),
   ]);
 }

@@ -178,6 +178,12 @@ Last updated: 2026-12-25
   frontend and backend separated. This is a work authorization, not acceptance of ADR-001–007.
   Outcome: Level 1 pages, tests, and `docs/evidence/g1-acceptance.md`; backend (`apps/api`,
   `packages/contracts`) unchanged. Awaiting G1 gate review and authorization for Level 2.
+- **2026-12-25 — Level 1 design revised at owner request.** The initial generic slate/blue
+  card-grid UI was rejected ("like AI generated, not simple"). Owner selected the **editorial
+  paper-form** direction and confirmed scope stays **Level 1 redesign only** (no Level 2+ API,
+  database, or integration work in this pass). Shell, Home, Events, Feedback, and Not-found pages
+  were rebuilt on warm paper, ink text, serif headings, hairline rules, one vermilion accent; tests
+  and `docs/evidence/g1-acceptance.md` updated. Levels 2–5 remain unauthorized.
 
 ---
 

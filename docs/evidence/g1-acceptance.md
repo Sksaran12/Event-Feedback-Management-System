@@ -34,18 +34,37 @@ authorization for Level 2.** Not a G5 release acceptance and not FR-01–FR-11 c
 |---|---|---|
 | FR-01 — Home page (title, purpose, description) | Home at `#/home`: `h1` "Event Feedback Management System", purpose lead copy, "How it works" steps, about section, Level 1 sample-data notice, live API status panel (`#api-status`, `#health-status`). | `apps/web/src/pages/home-page.ts`; `tests/e2e/navigation.spec.ts`; `tests/e2e/smoke.spec.ts` |
 | FR-01 — Navigation with active indication | Persistent header nav: Home · Events · Feedback; `aria-current="page"` on active link only; skip link to `main`; per-route `document.title`; focus moves to page `h1` on route change (not on first load); route announcer live region inside `main`; accessible not-found page for unknown hashes. | `apps/web/index.html`, `apps/web/src/main.ts`, `apps/web/src/router.ts`; `tests/e2e/navigation.spec.ts` L1-E01–E03 |
-| FR-02 — Events page with seeded sample events | Four fictional deterministic events (`evt-seed-001`…`evt-seed-004`) with titles, UTC-formatted `<time datetime>` dates, descriptions, "Sample event" badge and per-event "Give feedback" links that preselect the event on the feedback page. Empty-state branch implemented and unit-tested. All data marked fictional/non-persistent. | `apps/web/src/data/sample-events.ts`, `apps/web/src/pages/events-page.ts`; `tests/unit/web-foundation.test.ts`; `tests/e2e/navigation.spec.ts` L1-E04 |
+| FR-02 — Events page with seeded sample events | Four fictional deterministic events (`evt-seed-001`…`evt-seed-004`) shown as ruled rows with `Sample event` label, titles, UTC-formatted `<time datetime>` dates, descriptions and "Give feedback" links that preselect the event on the feedback page. Empty-state branch implemented and unit-tested. All data marked fictional/non-persistent. | `apps/web/src/data/sample-events.ts`, `apps/web/src/pages/events-page.ts`; `tests/unit/web-foundation.test.ts`; `tests/e2e/navigation.spec.ts` L1-E04 |
 | FR-03 — Feedback form labels, constraints, states | Event select, rating radio group 1–5, comment textarea with live trimmed counter (1–1,000 chars), all labelled and required-marked. Client validation rejects empty/whitespace comment, overlong comment, invalid/unknown event, missing/invalid rating. Error state: focusable `role="alert"` summary with field links + inline field errors + `aria-invalid`. Valid state: focused "Preview only — your feedback was not sent or saved" preview. No `POST` occurs. | `apps/web/src/pages/feedback-page.ts`, `apps/web/src/features/feedback/validation.ts`; `tests/unit/web-foundation.test.ts`; `tests/e2e/feedback.spec.ts` L1-E05–E08 |
 | FR-10 — Responsive/keyboard/focus (automated portion) | Layout with skip link, landmarks, labelled controls, visible focus styles, `prefers-reduced-motion` handling; no horizontal overflow at 320px, 768px, 1280px in normal/error/preview states; zero axe violations on scanned pages/states. | `apps/web/src/styles/main.css`; `tests/e2e/feedback.spec.ts` L1-E09; `tests/accessibility/pages.spec.ts` L1-A01 |
 
 ## 3. Design/UI flow check (L1-T01)
 
-- UI/UX guidance consulted from the local `ui-ux-pro-max` skill (no new dependencies/fonts added):
-  clean minimal slate palette with blue accent, card-based layout, primary/secondary actions,
-  focusable error summary at the top of the form with field links and inline errors.
-- Visual self-review performed via Playwright CLI screenshots (temporary local files outside the
-  repository, not committed): Home, Events, Feedback at 1280×900 and Home at 320×640. Layouts showed
-  clear hierarchy, consistent spacing, readable contrast, and no clipping/overflow.
+- **Direction (revised 2026-12-25 at owner's request): editorial paper form.** After an initial
+  generic-looking pass (slate/blue card grid) was rejected by the owner as feeling AI-generated and
+  not simple enough, the Level 1 shell and all pages were rebuilt around a simple print-editorial
+  language:
+  - Warm paper background (`#f4efe3`), ink text (`#1c1a16`), one vermilion accent (`#a8321f`),
+    hairline rules; system serif display headings (Iowan/Palatino/Georgia stack) with sans UI text;
+    no external fonts or assets.
+  - Masthead with a square "EF" mark, serif wordmark and inline text navigation (active page shown
+    by weight and an accent underline).
+  - Home: two-column typographic hero (large serif title left, purpose + actions + quiet sample
+    note right), three-column ruled "How it works" band, two-column "About this project" with the
+    API status as lines rather than cards.
+  - Events: full-width ruled rows (date & label · title + description · "Give feedback →" action)
+    instead of a card grid.
+  - Feedback: two-column layout — editorial intro with "Before you start" brief on the left, a
+    paper-sheet form on the right with numbered fields (01 Event, 02 Rating, 03 Comment), a
+    five-box rating scale that inverts to ink when selected, inline errors and a ruled preview slip.
+  - Removed template-style elements: card grid, shadows, pill badges, blue "SaaS" palette, repeated
+    notice banners. Sample-data/non-persistence wording kept but reduced to one quiet note per page.
+- UI/UX guidance consulted from the local `ui-ux-pro-max` skill (no new dependencies): focusable
+  error summary at the top of the form with field links, inline field errors, high contrast.
+- Visual self-review performed via Playwright screenshots (temporary local files outside the
+  repository, not committed): Home, Events, Feedback initial/error/preview at 1280×900 plus Home,
+  Events, Feedback at 320×640. Layouts showed clear hierarchy, readable contrast, and no
+  clipping/overflow.
 - This is a developer self-review, not an independent design acceptance or manual accessibility
   audit.
 

@@ -41,7 +41,7 @@ states; responsive layout at 320px/tablet/desktop.
 
 | Task ID | Description | Owner role | Depends on | Estimate | Status | Acceptance evidence |
 |---|---|---|---|---|---|---|
-| L1-T01 | Requirements → UI flow, page structure, state matrix | UI/UX & Accessibility Engineer | G0 accepted | 0.25 | IMPLEMENTED | Semantic shell + page/state structure in `apps/web`; UI/UX guidance applied (error summary, inline errors, Swiss/minimal palette) |
+| L1-T01 | Requirements → UI flow, page structure, state matrix | UI/UX & Accessibility Engineer | G0 accepted | 0.25 | IMPLEMENTED | Semantic shell + page/state structure in `apps/web`; editorial paper-form design (revised 2026-12-25 at owner request after generic first pass); error summary + inline errors |
 | L1-T02 | Semantic shell, navigation, active page indication | Frontend & Integration Engineer | L1-T01 | 0.5 | IMPLEMENTED | `tests/e2e/navigation.spec.ts`, `tests/accessibility/pages.spec.ts`; FR-01 |
 | L1-T03 | Events list from synthetic sample data + empty/error states | Frontend & Integration Engineer | L1-T02 | 0.5 | IMPLEMENTED | `apps/web/src/pages/events-page.ts`, `tests/unit/web-foundation.test.ts`, `tests/e2e/navigation.spec.ts`; FR-02 |
 | L1-T04 | Feedback form: labels, constraints, client validation, states | Frontend & Integration Engineer | L1-T01, L1-T02 | 0.75 | IMPLEMENTED | `apps/web/src/pages/feedback-page.ts`, `apps/web/src/features/feedback/validation.ts`, `tests/unit/web-foundation.test.ts`, `tests/e2e/feedback.spec.ts`, `tests/accessibility/pages.spec.ts`; FR-03, FR-10 |
