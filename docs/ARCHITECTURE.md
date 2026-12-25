@@ -1,86 +1,102 @@
 # Architecture
 
-Status: G0 scaffold baseline plus Level 1 frontend pages (implemented 2026-12-25, awaiting G1 gate
-review). Backend/database items below are **planned** unless marked implemented.
+Status: **Levels 1–5 implemented (2026-12-25)** — frontend pages, Express API, shared Zod
+contracts, SQLite persistence with migrations/seeds, frontend↔backend integration, and review
+page. G6 deployment is not done and remains blocked on owner decisions ADR-005 (review
+access/privacy/retention) and ADR-007 (hosting).
 
 ## 1. System context
 
 ```text
-Attendee / Reviewer
+Attendee / Reviewer (browser, hash routes: #/home, #/events, #/feedback, #/review)
        |
   Accessible web pages (apps/web, Vite + vanilla TypeScript)
        |
   Typed HTTP client (apps/web/src/services/api.ts) -> /api/*
        |
-  Express routes (apps/api/src/routes) -> middleware (request id, JSON limit, errors)
+  Express routes (apps/api/src/routes: system, events, feedback)
+       |  middleware: X-Request-Id, express.json(16kb), in-memory POST throttle, error handler
        |
-  [L2+] validation with packages/contracts -> feedback service -> repository
+  Business rules (apps/api/src/services/feedback-service.ts) + validation (packages/contracts)
        |
-  [L3+] parameterized SQL via SQLite driver -> persistent SQLite database
+  Repositories (parameterized better-sqlite3 statements) -> persistent SQLite file
        |
-  [L3+] Versioned migrations (database/migrations) + deterministic seeds (database/seeds)
+  Versioned migrations (database/migrations) + deterministic seeds (database/seeds/events.json)
 ```
 
-Shared contracts (`packages/contracts`) hold Zod schemas and inferred TypeScript types used by the
-API (authoritative server-side validation) and the web client (response validation / hints).
+Shared contracts (`packages/contracts`) hold Zod 4 schemas and inferred TypeScript types used by
+the API (authoritative server-side validation and response parsing) and the web client (UX
+validation hints and response/error validation).
 
 ## 2. Repository components
 
-| Path | Responsibility | G0 state |
+| Path | Responsibility | Current state |
 |---|---|---|
-| `apps/web` | Vite 8 + vanilla TypeScript + semantic HTML/CSS. Pages, components, API client, styles. | L1: hash-routed pages (Home, Events, Feedback, Not found), sample events data, client-only feedback validation, API client for welcome/health status. |
-| `apps/api` | Express 5 + TypeScript API, env validation, middleware, routes, future services/repositories/db. | Welcome `GET /api`, readiness `GET /api/health`, 404 JSON envelope, error handler, request id, 16kb JSON limit, graceful shutdown implemented. |
-| `packages/contracts` | Shared Zod schemas/types (`@event-feedback/contracts`). | Welcome/health/error contracts implemented; product schemas planned L2/L4. |
-| `database` | Versioned SQL migrations and deterministic seeds. | Reserved empty folders (`.gitkeep`); no DB at G0. |
-| `tests` | Unit, integration, e2e, accessibility, fixtures. | Baseline scaffold smoke tests implemented. |
-| `scripts` | Scaffold validator, release evidence check, baseline secret scan. | Implemented. |
-| `docs`, `references` | Governance, contracts, plans, validation evidence, source register. | Populated at G0. |
+| `apps/web` | Vite 8 + vanilla TypeScript + semantic HTML/CSS. Pages, router, API client, states, styles. | L4/L5: hash routes Home, Events, Feedback, Review, Not found; real API integration (loading/error/retry/empty/success/pending states); shared validation; safe DOM rendering; responsive editorial UI. |
+| `apps/api` | Express 5 + TypeScript API. Config, middleware, routes, services, repositories, SQLite db/migrations/seeds. | `GET /api`, `GET /api/health` (DB-aware 200/503), `GET /api/events`, `POST /api/feedback` (201/400/404/413/429), `GET /api/feedback` (paginated/filtered; 403 fail-closed in production), static built web assets, canonical error envelope, graceful shutdown. |
+| `packages/contracts` | Shared Zod schemas/types (`@event-feedback/contracts`). | Welcome/health/error, events, feedback submission, receipt, list item, pagination, query schemas, limits/messages, `toFieldErrors`. |
+| `database` | Versioned SQL migrations and deterministic seeds. | `0001_create_events.sql`, `0002_create_feedback.sql`, `seeds/events.json` (4 fictional events). |
+| `tests` | Unit, integration, e2e, accessibility, support helpers. | Unit (validators/service/env/web foundation), integration (system/events/feedback/database), Playwright e2e (smoke, navigation, feedback, review), a11y axe scans. |
+| `scripts` | Scaffold validator, release evidence check, baseline secret scan. | Implemented; `validate:release` fails closed until G5/G6 evidence exists. |
+| `docs`, `references` | Governance, contracts, plans, evidence, source register. | Updated through L5. |
 
-## 3. Request flow (current implementation)
+## 3. Request flow
 
-1. Client calls `GET /api` or `GET /api/health` (through Vite proxy on 5173 in dev, or same origin
-   on 3001 in production-like mode).
-2. `requestIdMiddleware` assigns a UUID to `req.requestId` and sets `X-Request-Id` on the response.
-3. `express.json({ limit: '16kb' })` parses JSON bodies; malformed JSON or oversized bodies are
-   passed to the central error handler.
-4. `systemRouter` returns contract-validated JSON payloads (`apiInfoSchema`, `healthResponseSchema`).
-5. Unknown `/api/*` paths return the canonical 404 error envelope.
-6. `errorHandler` maps known body-parser errors to `INVALID_JSON` (400) / `PAYLOAD_TOO_LARGE`
-   (413) and maps any unexpected error to `INTERNAL_ERROR` (500) without leaking stack traces; it
-   logs only structured metadata (event name, method, path, request id, error name).
-7. In production-like mode (`apps/api/dist/server.js`), static files from `apps/web/dist` are served
-   on the same origin when present.
+1. Browser calls `/api/*` (through Vite proxy on 5173 in dev, or same origin on 3001 in
+   production-like mode).
+2. `requestIdMiddleware` assigns a UUID to `req.requestId` and sets `X-Request-Id`.
+3. `express.json({ limit: '16kb' })` parses JSON bodies; malformed/oversized bodies go to the
+   central error handler (`INVALID_JSON` 400 / `PAYLOAD_TOO_LARGE` 413).
+4. `GET /api` and `GET /api/health` (`systemRouter`) return contract-parsed payloads; health runs a
+   lightweight database query and returns 200 `ok` or 503 `unavailable`.
+5. `GET /api/events` lists stored seeded events.
+6. `POST /api/feedback` runs the in-memory per-client throttle (429 `RATE_LIMITED` with
+   `Retry-After`), then `createFeedback` validates the body with `createFeedbackSchema` (400
+   `VALIDATION_ERROR` + `fieldErrors`), confirms the event exists (404 `UNKNOWN_EVENT`), inserts
+   one row via a prepared statement, and returns the 201 receipt validated with
+   `feedbackReceiptSchema`.
+7. `GET /api/feedback` returns 403 `FORBIDDEN` when `NODE_ENV=production`; otherwise validates
+   `eventId`/`limit`/`offset` (400), queries newest-first with limit/offset and optional event
+   filter, and returns `{ items, pagination }` validated with `feedbackListResponseSchema`.
+8. Unknown `/api/*` paths return the canonical 404 error envelope.
+9. `errorHandler` maps body-parser errors and unexpected errors to the canonical envelope
+   (`INTERNAL_ERROR` 500) without leaking stack traces; it logs only structured metadata (event
+   name, method, path, request id, error name).
+10. In production-like start (`node apps/api/dist/server.js`), built assets from `apps/web/dist`
+    are served on the same origin when present.
 
-Planned flow for feedback submission (L2–L4): route → contract validation → service (business
-rules, event existence) → repository (parameterized insert) → 201 response with saved id and UTC
-timestamp; only after a successful server response does the UI show confirmation.
+Web flow: each route render is async; pages set `aria-busy` on their content region and show a
+loading state, then list/empty/form, or a focused error panel with retry. Feedback submission
+shows success only after a 201 receipt, disables the form while pending (preventing duplicate
+submits), retains entries on failure, and clears the form only after a confirmed save. The review
+page loads events and the first page (limit 10) in parallel, supports event filtering and
+"Load more" pagination with inline retry, and announces counts/end-of-list via live regions.
 
 ## 4. Boundaries and design rules
 
 - Routes/middleware handle HTTP only; business rules live in services; SQL lives in repositories.
 - Browser UI never accesses database internals; it only calls the documented HTTP API.
-- Validation is authoritative on the server using shared Zod schemas; client-side validation is a
-  UX convenience only. L1 has an interim browser-only validator (`apps/web/src/features/feedback/validation.ts`)
-  because the submission endpoint does not exist until L2/L4; it is not a security boundary.
+- Validation is authoritative on the server using shared Zod schemas; client validation reuses
+  the same schemas for immediate UX hints and is not a security boundary.
 - Errors use one envelope: `{ "error": { "code", "message", "requestId"?, "fieldErrors"? } }`.
 - No wildcard CORS: development uses the Vite proxy; production uses same-origin.
 - Environment configuration is validated at API startup (`apps/api/src/config/env.ts`).
-- Static skeleton at G0 is intentionally small; no product routes exist before their authorized
-  level (see `docs/ROADMAP.md`).
+- All dynamic DOM content renders through `textContent`/safe DOM APIs, never `innerHTML`.
+- Production review is fail-closed (403) until ADR-005 is accepted and implemented.
 
 ## 5. Key architecture decisions
 
-See `decision.md`: ADR-001 stack/layout, ADR-002 SQLite persistence/migrations, ADR-003 API
-contract, ADR-004 validation, ADR-005 review access/privacy (owner decision pending), ADR-006
-tooling, ADR-007 deployment (owner decision pending).
+See `decision.md`: ADR-001 stack/layout, ADR-002 SQLite persistence/migrations (implemented with
+`better-sqlite3`), ADR-003 API contract, ADR-004 validation, ADR-005 review access/privacy (owner
+decision pending), ADR-006 tooling, ADR-007 deployment (owner decision pending).
 
-## 6. Planned evolution by level
+## 6. Evolution by level
 
-| Level | Architectural additions |
-|---|---|
-| L1 | Web pages (Home, Events, Feedback) with navigation, accessible form, seeded sample events in the client; no backend persistence. |
-| L2 | Express events/feedback routes, validation contracts, feedback receipt endpoint, review display skeleton; interim data marked nonpersistent. |
-| L3 | SQLite driver, SQL migrations, seeds, feedback repository, event/rating constraints, indices, restart-persistence test; remove interim persistence. |
-| L4 | Real frontend ↔ API integration: POST submission, GET review list, loading/error/retry states, e2e tests. |
-| L5 | Final UI polish, accessibility/security reviews, production-like smoke test, release documentation. |
-| G6 | Approved hosting/deployment (requires ADR-005 and ADR-007 acceptance). |
+| Level | Architectural additions | State |
+|---|---|---|
+| L1 | Web pages (Home, Events, Feedback) with navigation, accessible form, client sample events; no persistence. | Implemented; later rewired to API data at L4. |
+| L2 | Express events/feedback routes, shared validation contracts, feedback receipt endpoint, canonical errors, throttle. | Implemented (SQLite-backed from the start; no interim in-memory persistence). |
+| L3 | `better-sqlite3` driver, SQL migrations, seeds, repositories, constraints, indexes, restart-persistence test. | Implemented. |
+| L4 | Real frontend↔API integration: POST submission, GET review list with filters/pagination, loading/error/retry states, e2e + a11y tests. | Implemented. |
+| L5 | UI review/polish, full checks, self-review evidence, production-like smoke, release docs. | Implemented with recorded evidence; manual independent audits not claimed. |
+| G6 | Approved hosting/deployment (requires ADR-005 and ADR-007 acceptance and explicit owner authorization). | BLOCKED — owner decisions pending; production review route fails closed. |

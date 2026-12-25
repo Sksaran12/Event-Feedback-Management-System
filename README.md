@@ -1,14 +1,15 @@
 # Event Feedback Management System
 
 A teaching-oriented full-stack web application for collecting attendee feedback for events and
-reviewing submitted feedback. Built with Vite + vanilla TypeScript (web), Express + TypeScript
-(API), shared Zod contracts, and (from Level 3) SQLite persistence.
+reviewing saved feedback. Built with Vite + vanilla TypeScript (web), Express 5 + TypeScript (API),
+shared Zod 4 contracts, and SQLite persistence via `better-sqlite3`.
 
-> **Status: Level 1 frontend pages implemented (2026-12-25), pending G1 gate review.** The
-> repository builds on the accepted G0 scaffold with Home, Events, and Feedback pages using
-> synthetic sample data and browser-only validation. **Levels 2–5 are not implemented yet**:
-> nothing is sent to the API or saved to a database, and there is no review page yet. See
-> `docs/ROADMAP.md`, `docs/evidence/g1-acceptance.md`, and `docs/SCAFFOLD_VALIDATION.md`.
+> **Status: Levels 1–5 implemented locally (2026-12-25); automated checks passing; G6 deployment
+> BLOCKED on owner decisions.** Home, Events, Feedback, and Review pages are wired to the API and
+> SQLite database. `NODE_ENV=production` fails closed on the review endpoint (`403 FORBIDDEN`)
+> until ADR-005 (review access/privacy/retention) is decided and implemented. See
+> `docs/evidence/g5-acceptance-report.md`, `docs/SCAFFOLD_VALIDATION.md`, and `docs/ROADMAP.md`.
+> Nothing has been deployed or pushed.
 
 ## Requirements
 
@@ -16,6 +17,8 @@ reviewing submitted feedback. Built with Vite + vanilla TypeScript (web), Expres
 - npm `11.6.2` (bundled with Node)
 - Git
 - Playwright Chromium browser for browser/accessibility checks: `npx playwright install chromium`
+- `better-sqlite3` installs a native binary; Node 22.23.2 on Windows/Linux/macOS is supported by
+  prebuilt binaries in the lockfile (verified locally by the test/build gates).
 
 ## Quick start
 
@@ -30,12 +33,21 @@ Open `http://localhost:5173` once the API logs `api_started` (on a slow first st
 The Vite dev server proxies `/api` to `http://127.0.0.1:3001` (configurable via
 `API_PROXY_TARGET`). No wildcard CORS is used.
 
-Level 1 pages (hash routes, no server rewrite needed):
+Pages (hash routes, no server rewrite needed):
 
-- `http://localhost:5173/#/home` — Home with project title, purpose, and steps
-- `http://localhost:5173/#/events` — fictional sample events with “Give feedback” links
-- `http://localhost:5173/#/feedback` — accessible feedback form (browser-only validation and an
-  honest non-persistent preview; nothing is sent or saved yet)
+- `http://localhost:5173/#/home` — Home with title, purpose, steps, and live API status
+- `http://localhost:5173/#/events` — stored fictional events from `GET /api/events` with
+  “Give feedback” links (loading/error/retry/empty states)
+- `http://localhost:5173/#/feedback` — accessible feedback form (optional `?event=evt-seed-…`
+  preselects the event); validates via shared contracts, sends `POST /api/feedback`, shows the
+  saved receipt only after 201, retains entries on failure with retry, and blocks duplicate submits
+  while pending
+- `http://localhost:5173/#/review` — local/demo feedback review list from `GET /api/feedback`
+  (optional `?event=evt-seed-…` filter); newest first, 10 per page, event filter, “Load more” with
+  inline retry, loading/error/empty states. Local demo only — production returns 403.
+
+On startup the API opens SQLite at `DATABASE_PATH` (default `data/event-feedback.sqlite`, ignored
+by Git), applies pending migrations, and inserts deterministic fictional seeds idempotently.
 
 Production-like local run (single service, same origin):
 
@@ -43,6 +55,9 @@ Production-like local run (single service, same origin):
 npm run build
 npm start                 # http://127.0.0.1:3001  (serves API + built web from apps/web/dist)
 ```
+
+Local demo review requires non-production mode (`NODE_ENV=development` or `test`); with
+`NODE_ENV=production` the review endpoint and page fail closed with 403 until ADR-005 is accepted.
 
 ## Commands
 
@@ -52,20 +67,24 @@ npm start                 # http://127.0.0.1:3001  (serves API + built web from 
 | `npm run dev` | Build contracts, then run API (watch) and Vite dev server concurrently |
 | `npm run build` | Build contracts → API (`tsc`) → web (`vite build`) |
 | `npm start` | Run the built API which also serves built web assets |
+| `npm run db:migrate` | Apply pending SQL migrations to `DATABASE_PATH` (idempotent) |
+| `npm run db:seed` | Insert deterministic fictional events (idempotent) |
 | `npm run format:check` / `npm run format` | Check / apply Prettier formatting |
 | `npm run lint` | ESLint over the repository |
 | `npm run typecheck` | Strict TypeScript in all workspaces |
 | `npm run test:unit` | Vitest unit tests (`tests/unit`) |
-| `npm run test:integration` | Vitest + Supertest API tests (`tests/integration`) |
-| `npm run test:e2e` | Playwright browser smoke tests (`tests/e2e`) |
-| `npm run test:a11y` | Playwright + axe-core accessibility smoke (`tests/accessibility`) |
+| `npm run test:integration` | Vitest + Supertest API/DB tests (`tests/integration`) |
+| `npm run test:e2e` | Playwright browser tests against the built app with an isolated temp DB (`tests/e2e`) |
+| `npm run test:a11y` | Playwright + axe-core accessibility scans (`tests/accessibility`) |
 | `npm run security:audit` | `npm audit --audit-level=high` |
 | `npm run security:secrets` | Baseline heuristic secret scan over Git-visible files |
 | `npm run validate:scaffold` | Validate required paths, manifests, script links, docs, Git hygiene |
-| `npm run validate:release` | Fail-closed release evidence check (expected to fail until G5/G6) |
+| `npm run validate:release` | Fail-closed release evidence check (expected to fail until G6 authorization) |
 
-`npm run db:migrate` and `npm run db:seed` are **pending Level 3** and intentionally do not exist
-yet. Existing commands and gate expectations are registered in `Test.lint`.
+All gate commands (including `db:migrate`/`db:seed`) are registered in `Test.lint`. Run
+`npm run build` before `test:e2e`/`test:a11y` when frontend sources changed. Browser suites start
+their own server on port 3001 and use a fresh temp SQLite database under the OS temp directory
+(`tests/support/e2e-server.mjs`), so make sure ports 3001 is free.
 
 ## Environment variables
 
@@ -74,56 +93,57 @@ loaded by the API without overriding variables already set in the environment.
 
 | Variable | Default | Used by |
 |---|---|---|
-| `NODE_ENV` | `development` | API (`development`/`test`/`production`) |
+| `NODE_ENV` | `development` | API (`development`/`test`/`production`; production disables review) |
 | `API_HOST` | `127.0.0.1` | API bind host |
 | `API_PORT` | `3001` | API port (web dev proxy targets this via `API_PROXY_TARGET`) |
+| `DATABASE_PATH` | `data/event-feedback.sqlite` | SQLite file path (relative resolves from repo root; `:memory:` supported) |
+| `FEEDBACK_RATE_LIMIT_WINDOW_MS` | `60000` | In-memory POST throttle window |
+| `FEEDBACK_RATE_LIMIT_MAX` | `30` | Max POST attempts per client IP per window |
 | `API_PROXY_TARGET` | `http://127.0.0.1:3001` | Vite dev-server proxy target |
 
-No real credentials belong in this repository.
+No real credentials belong in this repository. `FEEDBACK_RATE_LIMIT_MAX`/window must be positive
+integers; invalid configuration fails startup with a field-name message (no values echoed).
 
-## What exists now (Level 1)
+## What exists now
 
 - **Design — editorial paper form:** warm paper background, ink text, serif display headings, one
-  vermilion accent, hairline rules and no cards/pills/shadows or external fonts. Masthead with
-  wordmark (EF) and inline nav; Home uses a two-column typographic hero with a three-column ruled
-  "How it works" section; Events is a full-width ruled list of rows (date · title/description ·
-  action); Feedback is a two-column layout with a paper-sheet form, numbered fields (01–03) and a
-  five-box rating scale. Fully responsive at 320px/tablet/desktop with visible focus and
-  reduced-motion support.
-- **Pages (hash-routed SPA in `apps/web`):**
-  - Home (`#/home`): title, purpose, “How it works” steps, API status panel, active navigation.
-  - Events (`#/events`): four fictional sample events (`evt-seed-001` … `evt-seed-004`) shown as
-    ruled rows with dates, descriptions, a “Sample event” label and per-event “Give feedback” links;
-    empty state branch covered by unit tests.
-  - Feedback (`#/feedback`, optional `?event=evt-seed-002` preselects the event): accessible form
-    with event select, 1–5 rating radios, trimmed comment (1–1,000 characters, live counter),
-    focus-managed error summary, inline field errors, and a clearly labelled
-    **“Preview only — your feedback was not sent or saved”** state. No network request is made on
-    submit; saving and server validation arrive at Levels 2–4.
-  - Page-not-found view for unknown hash routes; accessible navigation with `aria-current`,
-    route-change focus/announcement, skip link, and responsive layout at 320px/tablet/desktop.
-- **Frontend-only validation:** `apps/web/src/features/feedback/validation.ts` (interim; shared
-  server-authoritative Zod contracts are added at Level 2).
-- **Sample data:** `apps/web/src/data/sample-events.ts` (synthetic, deterministic, not stored).
-- **Existing G0 backend skeleton (unchanged at Level 1):**
-  - `GET /api` — welcome JSON payload validated against the shared contract.
-  - `GET /api/health` — `{ "status": "ok" }` readiness for the skeleton process.
-  - JSON 404 envelope for unknown `/api` routes, `INVALID_JSON` (400) and `PAYLOAD_TOO_LARGE` (413)
-    handling for a 16kb JSON body limit, `X-Request-Id` response header, no `X-Powered-By`.
+  vermilion accent, hairline rules, no external fonts/assets. Masthead with wordmark and inline
+  navigation (Home · Events · Feedback · Review); responsive at 320px/tablet/desktop with visible
+  focus, skip link, reduced-motion handling, and focused error panels/summaries.
+- **Web (`apps/web`):**
+  - Hash router with per-route `document.title`, focus to page `h1` on route change, route
+    announcer live region, active nav via `aria-current="page"`, accessible not-found page.
+  - Typed API client (`src/services/api.ts`) using shared Zod contracts, `ApiError` codes/status/
+    fieldErrors/requestId, strict expected-status handling (201 for POST).
+  - Home, Events, Feedback, Review pages with loading/empty/error/retry/success/pending states and
+    safe DOM rendering (`textContent` only).
+  - Shared feedback validation (`src/features/feedback/validation.ts`) reusing contract schemas.
+- **API (`apps/api`):**
+  - `GET /api` welcome, `GET /api/health` DB-aware readiness (200/503).
+  - `GET /api/events`, `POST /api/feedback` (201 receipt; 400 `VALIDATION_ERROR` + `fieldErrors`;
+    404 `UNKNOWN_EVENT`; 413; 429 throttle with headers), `GET /api/feedback` (paginated/filtered;
+    400 invalid query; 403 in production).
+  - Canonical error envelope, `X-Request-Id`, no `X-Powered-By`, 16kb JSON limit, structured
+    metadata-only logs, graceful shutdown, static asset serving.
+  - SQLite persistence with versioned migrations, deterministic seeds, parameterized repositories,
+    `PRAGMA foreign_keys = ON`, DB CHECK constraints, and in-memory submission throttle.
+- **Contracts (`packages/contracts`):** welcome/health/error plus events, feedback submission/
+  receipt/list item, pagination, and review query Zod schemas, limits/labels/messages, and
+  `toFieldErrors`.
+- **Database:** `database/migrations/0001_create_events.sql`,
+  `0002_create_feedback.sql`, `database/seeds/events.json` (4 fictional events).
 
-**Not present yet:** product API routes and server validation (L2), SQLite database, migrations,
-seeds, `db:migrate` / `db:seed` (L3), real form submission and feedback review page/section (L2–L4),
-final styling/security/accessibility review (L5), deployment (G6). `npm run validate:release`
-fails closed until G5/G6 evidence exists.
-
-Frontend and backend stay separate: Level 1 changes live under `apps/web`, tests, and docs; the
-Express API and contracts are untouched except for the existing welcome/health endpoints.
+**Not present / blocked:** deployment, hosting configuration, HTTPS, backups/restore drill,
+reviewer authentication/access control (ADR-005), production operations (ADR-007), independent
+human accessibility/security audits, remote CI. `npm run validate:release` fails closed until G5/G6
+evidence and explicit owner authorization exist.
 
 ## Data and migrations
 
-No database exists at G0. At Level 3, versioned SQL migrations and deterministic seeds will live
-under `database/migrations` and `database/seeds`; the planned schema is in `docs/DATA_MODEL.md`.
-Never commit database files or real feedback. Development/test data must be synthetic.
+SQLite schema and constraints are documented in `docs/DATA_MODEL.md`; API details in
+`docs/API.md`. Database files live under `data/` (Git-ignored) or an OS temp directory for tests;
+never commit database files or real feedback. Development/test data is synthetic; seeds are
+fictional events only.
 
 ## Project documentation
 
@@ -133,15 +153,22 @@ Never commit database files or real feedback. Development/test data must be synt
 - [decision.md](decision.md) — architecture decision register (ADRs, pending owner decisions)
 - [workflows.md](workflows.md) — bootstrap, dev, testing, debugging, and release workflows
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — components, request flow, boundaries
-- [docs/API.md](docs/API.md) — implemented and planned endpoint contracts
-- [docs/DATA_MODEL.md](docs/DATA_MODEL.md) — planned schema, constraints, migrations, seeds
-- [docs/ROADMAP.md](docs/ROADMAP.md) — phased plan, owners, estimates, status, evidence
+- [docs/API.md](docs/API.md) — implemented endpoint contracts
+- [docs/DATA_MODEL.md](docs/DATA_MODEL.md) — schema, constraints, migrations, seeds
+- [docs/ROADMAP.md](docs/ROADMAP.md) — phased plan, owners, status, evidence
 - [docs/TEST_PLAN.md](docs/TEST_PLAN.md) — test cases mapped to FR-01–FR-11
-- [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) — assets, threats, mitigations
-- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — proposed deployment, rollback, recovery
+- [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) — assets, threats, implemented mitigations
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — proposed deployment, backups, rollback
 - [docs/SCAFFOLD_VALIDATION.md](docs/SCAFFOLD_VALIDATION.md) — actual G0 validation evidence
-- [docs/evidence/g1-acceptance.md](docs/evidence/g1-acceptance.md) — actual G1 checks and criteria
-  evidence (frontend pages)
+- [docs/evidence/g1-acceptance.md](docs/evidence/g1-acceptance.md) — G1 frontend evidence
+- [docs/evidence/g5-acceptance-report.md](docs/evidence/g5-acceptance-report.md) — L2–L5 checks,
+  FR matrix, limitations
+- [docs/evidence/accessibility-manual-review.md](docs/evidence/accessibility-manual-review.md) —
+  developer self-review of keyboard/focus/contrast/zoom
+- [docs/evidence/security-review.md](docs/evidence/security-review.md) — developer self-review of
+  threats and security checks
+- [docs/evidence/deployment-smoke-test.md](docs/evidence/deployment-smoke-test.md) — local
+  production-like smoke results (staging not performed; G6 blocked)
 - [references/](references/README.md) — official source register and verification log
 - `Ponytail.rtk`, `standards.config`, `Test.lint` — project-defined JSON policy manifests
 

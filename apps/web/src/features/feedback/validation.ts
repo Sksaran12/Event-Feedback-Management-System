@@ -1,22 +1,22 @@
 /**
- * Client-side feedback validation for the Level 1 frontend-only form.
+ * Client-side feedback validation for UX only.
  *
- * This is a UX check only. Server-authoritative validation arrives at Level 2
- * through the shared Zod contracts in packages/contracts.
+ * The shared Zod contracts in `packages/contracts` are the single source of
+ * truth for limits and messages; the API remains authoritative for every
+ * submission and re-validates the request body.
  */
-export const RATING_VALUES = [1, 2, 3, 4, 5] as const;
-export type Rating = (typeof RATING_VALUES)[number];
+import {
+  MAX_COMMENT_LENGTH,
+  MIN_COMMENT_LENGTH,
+  RATING_LABELS,
+  RATING_VALUES,
+  createFeedbackSchema,
+  toFieldErrors,
+  type Rating,
+} from '@event-feedback/contracts';
 
-export const RATING_LABELS: Readonly<Record<Rating, string>> = {
-  1: 'Poor',
-  2: 'Fair',
-  3: 'Good',
-  4: 'Very good',
-  5: 'Excellent',
-};
-
-export const MIN_COMMENT_LENGTH = 1;
-export const MAX_COMMENT_LENGTH = 1000;
+export { MAX_COMMENT_LENGTH, MIN_COMMENT_LENGTH, RATING_LABELS, RATING_VALUES };
+export type { Rating };
 
 export interface FeedbackDraft {
   /** Selected event id, or an empty string when nothing is selected. */
@@ -53,45 +53,39 @@ export function validateFeedbackDraft(
   draft: FeedbackDraft,
   allowedEventIds: readonly string[],
 ): FeedbackValidationResult {
-  const errors: FeedbackFieldErrors = {};
+  const parsed = createFeedbackSchema.safeParse({
+    eventId: draft.eventId,
+    rating: draft.rating ?? Number.NaN,
+    comment: draft.comment,
+  });
 
-  const eventId = draft.eventId.trim();
-  if (eventId.length === 0) {
-    errors.eventId = 'Select an event.';
-  } else if (!allowedEventIds.includes(eventId)) {
-    errors.eventId = 'Select a valid sample event.';
+  if (parsed.success) {
+    if (!allowedEventIds.includes(parsed.data.eventId)) {
+      return { errors: { eventId: 'Select a valid event.' }, value: null };
+    }
+    if (!isRating(parsed.data.rating)) {
+      return { errors: { rating: 'Choose a rating from 1 to 5.' }, value: null };
+    }
+    return {
+      errors: {},
+      value: {
+        eventId: parsed.data.eventId,
+        rating: parsed.data.rating,
+        comment: parsed.data.comment,
+      },
+    };
   }
 
-  if (
-    draft.rating === null ||
-    !Number.isInteger(draft.rating) ||
-    draft.rating < 1 ||
-    draft.rating > 5
-  ) {
+  const fieldErrors = toFieldErrors(parsed.error);
+  const errors: FeedbackFieldErrors = {};
+  if (fieldErrors.eventId !== undefined) {
+    errors.eventId = draft.eventId.trim() === '' ? 'Select an event.' : 'Select a valid event.';
+  }
+  if (fieldErrors.rating !== undefined) {
     errors.rating = 'Choose a rating from 1 to 5.';
   }
-
-  const comment = draft.comment.trim();
-  if (comment.length < MIN_COMMENT_LENGTH) {
-    errors.comment = 'Enter a comment.';
-  } else if (comment.length > MAX_COMMENT_LENGTH) {
-    errors.comment = 'Comment must be 1,000 characters or fewer (after trimming).';
+  if (fieldErrors.comment !== undefined) {
+    errors.comment = fieldErrors.comment;
   }
-
-  if (Object.keys(errors).length > 0) {
-    return { errors, value: null };
-  }
-
-  if (draft.rating === null || !isRating(draft.rating)) {
-    return { errors: { rating: 'Choose a rating from 1 to 5.' }, value: null };
-  }
-
-  return {
-    errors,
-    value: {
-      eventId,
-      rating: draft.rating,
-      comment,
-    },
-  };
+  return { errors, value: null };
 }

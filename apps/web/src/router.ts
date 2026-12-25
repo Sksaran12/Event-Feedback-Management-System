@@ -1,10 +1,10 @@
 /**
  * Hash-based client router.
  *
- * Hash routing keeps Level 1 frontend-only: no server rewrite or history
- * fallback is required, so the backend stays unchanged until later levels.
+ * Hash routing needs no server rewrite or history fallback: the API serves the
+ * built frontend at the same origin and every view lives at `#/...`.
  */
-export type RouteName = 'home' | 'events' | 'feedback' | 'not-found';
+export type RouteName = 'home' | 'events' | 'feedback' | 'review' | 'not-found';
 
 export interface AppRoute {
   readonly name: RouteName;
@@ -17,6 +17,7 @@ export const ROUTE_TITLES: Readonly<Record<RouteName, string>> = {
   home: SITE_NAME,
   events: `Events | ${SITE_NAME}`,
   feedback: `Feedback | ${SITE_NAME}`,
+  review: `Review feedback | ${SITE_NAME}`,
   'not-found': `Page not found | ${SITE_NAME}`,
 };
 
@@ -36,6 +37,8 @@ export function parseRoute(hash: string): AppRoute {
       return { name: 'events', params };
     case 'feedback':
       return { name: 'feedback', params };
+    case 'review':
+      return { name: 'review', params };
     default:
       return { name: 'not-found', params };
   }
@@ -47,4 +50,12 @@ export function buildFeedbackHash(eventId?: string): string {
     return '#/feedback';
   }
   return `#/feedback?event=${encodeURIComponent(eventId)}`;
+}
+
+/** Builds the review route hash, optionally pre-filtering to one event. */
+export function buildReviewHash(eventId?: string): string {
+  if (eventId === undefined || eventId === '') {
+    return '#/review';
+  }
+  return `#/review?event=${encodeURIComponent(eventId)}`;
 }

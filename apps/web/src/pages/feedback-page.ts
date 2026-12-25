@@ -1,14 +1,21 @@
-import { findSampleEvent, formatEventDate, listSampleEvents } from '../data/sample-events';
 import {
   MAX_COMMENT_LENGTH,
   RATING_LABELS,
   RATING_VALUES,
+  type Event,
+  type FeedbackReceipt,
+  type Rating,
+} from '@event-feedback/contracts';
+import { focusPanelHeading, renderErrorPanel, renderLoadingPanel } from '../components/states';
+import {
   validateFeedbackDraft,
   type FeedbackDraft,
   type FeedbackFieldErrors,
-  type ValidatedFeedback,
 } from '../features/feedback/validation';
 import { el, focusElementById, type Child } from '../lib/dom';
+import { formatEventDate, formatSubmittedAt } from '../lib/format';
+import { buildReviewHash } from '../router';
+import { ApiError, createFeedback, errorMessage, fetchEvents } from '../services/api';
 
 type FieldKey = keyof FeedbackFieldErrors;
 
@@ -19,6 +26,9 @@ const FIELD_FOCUS_IDS: Readonly<Record<FieldKey, string>> = {
   rating: 'feedback-rating-1',
   comment: 'feedback-comment',
 };
+
+const SUBMIT_LABEL = 'Send feedback';
+const SUBMIT_PENDING_LABEL = 'Sending feedback…';
 
 function fieldLabel(number: string, text: string): Child[] {
   return [
@@ -31,12 +41,66 @@ function renderBriefItem(term: string, detail: string): HTMLElement {
   return el('li', {}, [el('strong', { text: term }), el('span', { text: detail })]);
 }
 
-export function renderFeedbackPage(initialEventId = ''): HTMLElement {
-  const events = listSampleEvents();
+function ratingLabel(rating: number): string {
+  return RATING_LABELS[rating as Rating] ?? 'Rated';
+}
+
+function findEventTitle(events: readonly Event[], eventId: string): string {
+  return events.find((event) => event.id === eventId)?.title ?? eventId;
+}
+
+/** Maps server-reported errors onto known fields without trusting extra keys. */
+function toClientFieldErrors(error: unknown): FeedbackFieldErrors | null {
+  if (!(error instanceof ApiError)) {
+    return null;
+  }
+  if (error.code === 'UNKNOWN_EVENT') {
+    return { eventId: 'Select a valid event.' };
+  }
+  if (error.code !== 'VALIDATION_ERROR') {
+    return null;
+  }
+  const errors: FeedbackFieldErrors = {};
+  const eventId = error.fieldErrors['eventId'];
+  if (eventId !== undefined) {
+    errors.eventId = eventId;
+  }
+  const rating = error.fieldErrors['rating'];
+  if (rating !== undefined) {
+    errors.rating = rating;
+  }
+  const comment = error.fieldErrors['comment'];
+  if (comment !== undefined) {
+    errors.comment = comment;
+  }
+  return Object.keys(errors).length === 0 ? null : errors;
+}
+
+function describeSubmitError(error: unknown): string {
+  if (error instanceof ApiError) {
+    if (error.code === 'NETWORK_ERROR') {
+      return 'We could not reach the server, so your feedback was not saved. Check your connection and try again.';
+    }
+    if (error.code === 'RATE_LIMITED') {
+      return 'Too many submissions were sent in a short time. Wait a moment, then try again.';
+    }
+  }
+  return 'The server could not save your feedback. Your entries are still here — try again in a moment.';
+}
+
+/**
+ * Builds the interactive feedback form for the loaded events. Client validation
+ * mirrors the shared contract for UX, but success is shown only after the API
+ * confirms `201 Created`; failures keep the entries and offer a retry.
+ */
+function buildFeedbackForm(events: readonly Event[], initialEventId: string): HTMLElement {
   const allowedEventIds = events.map((event) => event.id);
 
-  // Messages region (error summary and valid-input preview live here).
-  const messages = el('div', { className: 'form-messages', attrs: { id: 'feedback-messages' } });
+  // Messages region (validation summary, pending notice, success and error panels).
+  const messages = el('div', {
+    className: 'form-messages',
+    attrs: { id: 'feedback-messages' },
+  });
 
   // Event select.
   const eventSelect = el('select', {
@@ -57,7 +121,7 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
       }),
     );
   }
-  if (initialEventId !== '' && findSampleEvent(initialEventId) !== undefined) {
+  if (initialEventId !== '' && events.some((event) => event.id === initialEventId)) {
     eventSelect.value = initialEventId;
   }
   const eventError = el('p', {
@@ -67,6 +131,7 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
   eventError.hidden = true;
 
   // Rating radio group.
+  const ratingInputs: HTMLInputElement[] = [];
   const ratingOptions: HTMLElement[] = [];
   for (const rating of RATING_VALUES) {
     const radioId = `feedback-rating-${rating}`;
@@ -79,6 +144,7 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
         required: 'required',
       },
     });
+    ratingInputs.push(radio);
     ratingOptions.push(
       el('label', { className: 'rating-option', attrs: { for: radioId } }, [
         radio,
@@ -146,7 +212,7 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
   // Actions.
   const submitButton = el('button', {
     className: 'button button-primary',
-    text: 'Check my feedback',
+    text: SUBMIT_LABEL,
     attrs: { type: 'submit', id: 'feedback-submit' },
   });
   const resetButton = el('button', {
@@ -159,7 +225,11 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
     'form',
     {
       className: 'feedback-form',
-      attrs: { id: 'feedback-form', 'aria-labelledby': 'feedback-title' },
+      attrs: {
+        id: 'feedback-form',
+        'aria-labelledby': 'feedback-title',
+        'aria-busy': 'false',
+      },
     },
     [
       messages,
@@ -192,18 +262,7 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
   );
   form.noValidate = true;
 
-  let errorSummary: HTMLElement | null = null;
-  let previewRegion: HTMLElement | null = null;
-
-  function clearPreview(): void {
-    previewRegion?.remove();
-    previewRegion = null;
-  }
-
-  function clearErrorSummary(): void {
-    errorSummary?.remove();
-    errorSummary = null;
-  }
+  let pending = false;
 
   function clearFieldErrors(): void {
     for (const key of FIELD_ORDER) {
@@ -217,9 +276,7 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
   }
 
   function clearMessages(): void {
-    clearPreview();
-    clearErrorSummary();
-    clearFieldErrors();
+    messages.replaceChildren();
   }
 
   function updateCounter(): void {
@@ -233,6 +290,19 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
     const rating =
       typeof ratingEntry === 'string' && ratingEntry !== '' ? Number(ratingEntry) : null;
     return { eventId: eventSelect.value, rating, comment: commentInput.value };
+  }
+
+  function setPending(next: boolean): void {
+    pending = next;
+    submitButton.disabled = next;
+    resetButton.disabled = next;
+    eventSelect.disabled = next;
+    commentInput.disabled = next;
+    for (const radio of ratingInputs) {
+      radio.disabled = next;
+    }
+    submitButton.textContent = next ? SUBMIT_PENDING_LABEL : SUBMIT_LABEL;
+    form.setAttribute('aria-busy', next ? 'true' : 'false');
   }
 
   function showFieldErrors(errors: FeedbackFieldErrors): void {
@@ -253,7 +323,7 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
     }
   }
 
-  function showErrorSummary(errors: FeedbackFieldErrors): void {
+  function showFieldErrorSummary(errors: FeedbackFieldErrors): void {
     const items: HTMLElement[] = [];
     for (const key of FIELD_ORDER) {
       const message = errors[key];
@@ -293,72 +363,183 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
         el('ul', { className: 'error-summary-list' }, items),
       ],
     );
-    errorSummary = summary;
-    messages.append(summary);
+    messages.replaceChildren(summary);
     summary.focus();
   }
 
-  function previewRow(label: string, value: string): HTMLElement {
-    return el('div', { className: 'preview-row' }, [
-      el('dt', { text: label }),
-      el('dd', { className: 'preview-value', text: value }),
-    ]);
-  }
-
-  function showPreview(value: ValidatedFeedback): void {
-    const event = findSampleEvent(value.eventId);
-    const eventTitle = event?.title ?? value.eventId;
-    const preview = el(
-      'section',
+  function showSubmitError(message: string): void {
+    const retryButton = el('button', {
+      className: 'button button-primary',
+      text: 'Try again',
+      attrs: { type: 'button', id: 'feedback-retry' },
+    });
+    const panel = el(
+      'div',
       {
-        className: 'preview',
+        className: 'error-summary submit-error',
         attrs: {
-          id: 'feedback-preview',
-          role: 'status',
+          id: 'feedback-submit-error',
+          role: 'alert',
           tabindex: '-1',
-          'aria-labelledby': 'feedback-preview-title',
+          'aria-labelledby': 'feedback-submit-error-title',
         },
       },
       [
         el('h2', {
-          text: 'Preview only — your feedback was not sent or saved',
-          attrs: { id: 'feedback-preview-title' },
+          text: 'We could not save your feedback',
+          attrs: { id: 'feedback-submit-error-title' },
+        }),
+        el('p', { className: 'error-summary-text', text: message }),
+        retryButton,
+      ],
+    );
+    retryButton.addEventListener('click', () => {
+      void submitForm();
+    });
+    messages.replaceChildren(panel);
+    panel.focus();
+  }
+
+  function receiptRow(label: string, value: Child): HTMLElement {
+    return el('div', { className: 'preview-row' }, [
+      el('dt', { text: label }),
+      el('dd', { className: 'preview-value' }, [value]),
+    ]);
+  }
+
+  function showSuccess(receipt: FeedbackReceipt): HTMLElement {
+    const eventTitle = findEventTitle(events, receipt.eventId);
+    const reviewLink = el('a', {
+      className: 'button button-quiet',
+      text: 'Review feedback for this event',
+      attrs: { href: buildReviewHash(receipt.eventId), id: 'feedback-success-review' },
+    });
+    const anotherButton = el('button', {
+      className: 'button button-quiet',
+      text: 'Write another response',
+      attrs: { type: 'button', id: 'feedback-another' },
+    });
+    anotherButton.addEventListener('click', () => {
+      eventSelect.focus();
+    });
+
+    return el(
+      'section',
+      {
+        className: 'success-panel',
+        attrs: {
+          id: 'feedback-success',
+          role: 'status',
+          tabindex: '-1',
+          'aria-labelledby': 'feedback-success-title',
+        },
+      },
+      [
+        el('h2', {
+          text: 'Thank you — your feedback was saved',
+          attrs: { id: 'feedback-success-title' },
         }),
         el('p', {
-          text: 'This Level 1 form checks entries in your browser. Sending feedback to the backend and saving it arrive at Levels 2–4.',
+          className: 'success-lead',
+          text: `The feedback API stored your response as record #${receipt.id}.`,
         }),
         el('dl', { className: 'preview-list' }, [
-          previewRow('Event', eventTitle),
-          previewRow('Rating', `${value.rating} out of 5 — ${RATING_LABELS[value.rating]}`),
-          previewRow('Comment', value.comment),
+          receiptRow('Event', eventTitle),
+          receiptRow('Rating', `${receipt.rating} out of 5 — ${ratingLabel(receipt.rating)}`),
+          receiptRow('Comment', receipt.comment),
+          receiptRow(
+            'Saved',
+            el('time', {
+              text: formatSubmittedAt(receipt.createdAt),
+              attrs: { datetime: receipt.createdAt },
+            }),
+          ),
+        ]),
+        el('div', { className: 'button-row success-actions' }, [
+          reviewLink,
+          el('a', {
+            className: 'button button-quiet',
+            text: 'Review all feedback',
+            attrs: { href: '#/review' },
+          }),
+          anotherButton,
         ]),
       ],
     );
-    previewRegion = preview;
-    messages.append(preview);
-    preview.focus();
   }
 
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
+  async function submitForm(): Promise<void> {
+    if (pending) {
+      return;
+    }
     clearMessages();
+    clearFieldErrors();
 
     const result = validateFeedbackDraft(readDraft(), allowedEventIds);
     if (result.value === null) {
       showFieldErrors(result.errors);
-      showErrorSummary(result.errors);
+      showFieldErrorSummary(result.errors);
       return;
     }
-    showPreview(result.value);
+
+    const value = result.value;
+    setPending(true);
+    const pendingNotice = el('p', {
+      className: 'pending-notice',
+      text: 'Sending your feedback…',
+      attrs: { id: 'feedback-pending', role: 'status', tabindex: '-1' },
+    });
+    messages.replaceChildren(pendingNotice);
+    pendingNotice.focus();
+
+    try {
+      const receipt = await createFeedback({
+        eventId: value.eventId,
+        rating: value.rating,
+        comment: value.comment,
+      });
+      if (!form.isConnected) {
+        return;
+      }
+      setPending(false);
+      form.reset();
+      updateCounter();
+      clearFieldErrors();
+      const success = showSuccess(receipt);
+      messages.replaceChildren(success);
+      success.focus();
+    } catch (error) {
+      if (!form.isConnected) {
+        return;
+      }
+      setPending(false);
+      const fieldErrors = toClientFieldErrors(error);
+      if (fieldErrors !== null) {
+        clearMessages();
+        showFieldErrors(fieldErrors);
+        showFieldErrorSummary(fieldErrors);
+        return;
+      }
+      showSubmitError(describeSubmitError(error));
+    }
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    void submitForm();
   });
 
-  // Clear stale messages and previews as soon as the user edits the form.
+  // Clear stale messages as soon as the user edits the form (never while pending).
   form.addEventListener('input', () => {
     updateCounter();
-    clearMessages();
+    if (!pending) {
+      clearMessages();
+    }
   });
   form.addEventListener('change', () => {
-    clearMessages();
+    if (!pending) {
+      clearMessages();
+    }
   });
 
   form.addEventListener('click', (event) => {
@@ -378,13 +559,30 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
   });
 
   resetButton.addEventListener('click', () => {
+    if (pending) {
+      return;
+    }
     form.reset();
     updateCounter();
     clearMessages();
+    clearFieldErrors();
     eventSelect.focus();
   });
 
-  return el('div', { className: 'page page-feedback' }, [
+  return form;
+}
+
+/**
+ * Feedback page: loads events from the API, then mounts the form. While events
+ * are loading or unavailable the page shows loading/error (with retry) states.
+ */
+export function renderFeedbackPage(initialEventId = ''): HTMLElement {
+  const formContainer = el('div', {
+    className: 'feedback-form-container',
+    attrs: { id: 'feedback-form-container', 'aria-busy': 'false' },
+  });
+
+  const page = el('div', { className: 'page page-feedback' }, [
     el('section', { attrs: { 'aria-labelledby': 'feedback-title' } }, [
       el('div', { className: 'feedback-layout' }, [
         el('div', { className: 'feedback-intro' }, [
@@ -395,12 +593,12 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
           }),
           el('p', {
             className: 'lead',
-            text: 'Choose an event, rate it from 1 to 5, and tell us what stood out. The form checks your answers in the browser before showing a preview.',
+            text: 'Choose an event, rate it from 1 to 5, and tell us what stood out. Your answers are checked here and then saved by the feedback API.',
           }),
           el('div', { className: 'feedback-brief' }, [
             el('h2', { text: 'Before you start' }),
             el('ul', { className: 'brief-list' }, [
-              renderBriefItem('Event', 'Pick one from the sample list.'),
+              renderBriefItem('Event', 'Pick one from the stored sample list.'),
               renderBriefItem('Rating', 'A score from 1 (poor) to 5 (excellent).'),
               renderBriefItem(
                 'Comment',
@@ -410,11 +608,46 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
           ]),
           el('p', {
             className: 'note',
-            text: 'Level 1 preview: this form runs entirely in your browser. Nothing is sent or saved yet — real submission arrives at Level 4.',
+            text: 'Submitting saves your feedback to this local database. Please do not include names, contact details, or other personal information in your comment.',
           }),
         ]),
-        form,
+        formContainer,
       ]),
     ]),
   ]);
+
+  async function loadForm(focusOnReady: boolean): Promise<void> {
+    formContainer.setAttribute('aria-busy', 'true');
+    formContainer.replaceChildren(renderLoadingPanel('Loading events…'));
+    try {
+      const events = await fetchEvents();
+      if (!page.isConnected) {
+        return;
+      }
+      formContainer.setAttribute('aria-busy', 'false');
+      const form = buildFeedbackForm(events, initialEventId);
+      formContainer.replaceChildren(form);
+      if (focusOnReady) {
+        form.querySelector<HTMLElement>('#feedback-event')?.focus();
+      }
+    } catch (error) {
+      if (!page.isConnected) {
+        return;
+      }
+      formContainer.setAttribute('aria-busy', 'false');
+      const panel = renderErrorPanel({
+        title: 'The feedback form could not be loaded',
+        message: errorMessage(error, 'We could not load the event list. Please try again.'),
+        retryLabel: 'Try again',
+        onRetry: () => {
+          void loadForm(true);
+        },
+      });
+      formContainer.replaceChildren(panel);
+      focusPanelHeading(panel);
+    }
+  }
+
+  void loadForm(false);
+  return page;
 }

@@ -10,7 +10,7 @@
     "npm": "11.6.2",
     "git": "2.55.0.windows.3",
     "python": "3.14.0",
-    "projectPhase": "G0 SCAFFOLD ONLY"
+    "projectPhase": "L5 IMPLEMENTED (local); G6 BLOCKED"
   },
   "tools": {
     "ponytail": {
@@ -155,7 +155,7 @@
     { "name": "playwright", "version": "1.66.1 (project devDependency)", "status": "available", "approvedUsage": "Browser and accessibility checks; browser binaries must be installed." },
     { "name": "gh", "version": null, "status": "not_found", "approvedUsage": "Unavailable; no remote repository or publishing actions possible." },
     { "name": "docker", "version": null, "status": "not_found", "approvedUsage": "Unavailable; no containerized deployment." },
-    { "name": "sqlite3-cli", "version": null, "status": "not_found", "approvedUsage": "Unavailable; not needed at G0 (no database yet)." },
+    { "name": "sqlite3-cli", "version": null, "status": "not_found", "approvedUsage": "Unavailable; not needed — project uses the better-sqlite3@13.2.0 npm package (verified with Node 22.23.2) for SQLite in API code and tests." },
     { "name": "gitleaks/trufflehog", "version": null, "status": "not_found", "approvedUsage": "Unavailable; baseline heuristic scanner scripts/secret-scan.mjs used instead and disclosed as limited." }
   ],
   "approvedCapabilities": [
@@ -167,7 +167,7 @@
   ],
   "permissionBoundaries": [
     "No push, publish, deploy, or remote repository creation.",
-    "No implementation of Levels 1-5 during G0.",
+    "G0 was scaffold-only; Levels 1–5 were subsequently implemented locally under the owner's pasted Level 1–5 task list (recorded in decision.md), with no push, publish, or deploy.",
     "No installation of new skills, MCP servers, or global tools without owner authorization.",
     "No transmission of project code, secrets, or user data to external MCP/community services.",
     "No real credentials, .env files, SQLite database files, or test artifacts committed to Git."
@@ -176,12 +176,13 @@
     "No Ponytail or RTK tooling is installed; the audit manifest is a project-defined JSON document validated by scripts/validate-scaffold.mjs.",
     "Available skills are mostly generic or external-service oriented; none is required to build Levels 1-5 of this project.",
     "The UI design skill set (ui-ux-pro-max suite) was installed globally earlier; it is reference-only and not a runtime dependency of this repository.",
-    "Dedicated secret scanners (gitleaks/trufflehog) and container tooling (docker) are absent; gaps are recorded in blockers."
+    "Dedicated secret scanners (gitleaks/trufflehog) and container tooling (docker) are absent; gaps are recorded in blockers.",
+    "Re-audited 2026-12-25 after Levels 1–5 local implementation: better-sqlite3 13.2.0 installed and verified with Node 22.23.2; Playwright Chromium available for browser/a11y tests; no skill or MCP server was used to write product code; gaps above unchanged."
   ],
   "blockers": [
     "No approved dedicated secret scanner or remote CI runner; CI workflow is proposed and has not executed remotely.",
     "21st CLI sign-in was not verified complete; not used for this project.",
     "Owner decisions ADR-005 (review access/privacy/retention) and ADR-007 (deployment) remain open."
   ],
-  "nextAudit": "Re-audit before Level 4 integration acceptance, before G5/G6 release evaluation, and whenever the environment, skills, MCP servers, or tool configuration changes."
+  "nextAudit": "Re-audit before G6 production release authorization and whenever the environment, skills, MCP servers, or tool configuration changes."
 }

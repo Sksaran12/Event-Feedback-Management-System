@@ -20,6 +20,8 @@
     "build:contracts": "npm run build -w @event-feedback/contracts",
     "build": "npm run build:contracts && npm run build -w @event-feedback/api && npm run build -w @event-feedback/web",
     "start": "node apps/api/dist/server.js",
+    "db:migrate": "npm run build:contracts && npm run db:migrate -w @event-feedback/api",
+    "db:seed": "npm run build:contracts && npm run db:seed -w @event-feedback/api",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",

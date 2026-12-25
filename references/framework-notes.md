@@ -34,6 +34,8 @@ All versions below were resolved locally by npm on 2026-12-25 and recorded in `p
 | `@playwright/test` | 1.66.1 | root (dev) | Browser E2E tests and webServer harness |
 | `@axe-core/playwright` | 4.14.1 | root (dev) | Automated accessibility scans |
 | `concurrently` | 10.1.0 | root (dev) | Runs API and web dev servers together |
+| `better-sqlite3` | 13.2.0 | api | Synchronous SQLite driver (L3 persistence, migrations, seeds) |
+| `@types/better-sqlite3` | 9.6.0 | api (dev) | TypeScript typings for `better-sqlite3` |
 
 ## Stack notes relevant to implementation
 
@@ -55,8 +57,18 @@ All versions below were resolved locally by npm on 2026-12-25 and recorded in `p
   TypeScript 6 may emit deprecation warnings for older tsconfig options in future; current
   configs produce clean typecheck output (see `docs/SCAFFOLD_VALIDATION.md`).
 - **Playwright:** browser binaries are not npm packages; run `npx playwright install chromium`
-  once. The Playwright config starts `node apps/api/dist/server.js` itself after `npm run build`.
-- **SQLite (planned, L3):** driver not yet selected/installed. Decision ADR-002 records the
-  preference and requires compatibility verification against Node 22.23.2 before L3 code.
+  once. `playwright.config.ts` starts `tests/support/e2e-server.mjs`, which deletes stale temp
+  SQLite/WAL/SHM files under the OS temp directory (`event-feedback-e2e`) and boots
+  `apps/api/dist/server.js` with `NODE_ENV=test` on port 3001 (`workers: 1`, `fullyParallel:
+  false`, `FEEDBACK_RATE_LIMIT_MAX=1000`). Run `npm run build` before browser suites after web
+  changes.
+- **SQLite (implemented, L3):** `better-sqlite3@^13.2.0` verified with Node 22.23.2
+  (ADR-002). `openDatabase` enables `PRAGMA foreign_keys = ON`, WAL journaling for file databases,
+  and `busy_timeout = 5000`. Paths: `DATABASE_PATH` default `data/event-feedback.sqlite`
+  (Git-ignored), `:memory:` for some tests, temp files for integration/Playwright runs.
+- **API middleware order (current):** request id → JSON parser (16kb limit) → `/api` system,
+  `/api/events`, `/api/feedback` routers (feedback POST throttle in front of validation/write) →
+  static web assets from `apps/web/dist` when present → `/api` 404 handler → central error handler.
+  `x-powered-by` is disabled. `GET /api/feedback` returns 403 when `NODE_ENV=production`.
 - **CI:** `.github/workflows/ci.yml` is a proposed workflow using `actions/checkout@v4` and
   `actions/setup-node@v4`; it has not executed remotely because no GitHub remote is authorized yet.

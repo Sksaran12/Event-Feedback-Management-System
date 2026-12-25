@@ -4,6 +4,7 @@ import { renderEventsPage } from './pages/events-page';
 import { renderFeedbackPage } from './pages/feedback-page';
 import { renderHomePage } from './pages/home-page';
 import { renderNotFoundPage } from './pages/not-found-page';
+import { renderReviewPage } from './pages/review-page';
 
 function requireElement<T extends Element>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -27,6 +28,8 @@ function renderPage(route: AppRoute): HTMLElement {
       return renderEventsPage();
     case 'feedback':
       return renderFeedbackPage(route.params.get('event') ?? '');
+    case 'review':
+      return renderReviewPage(route.params.get('event') ?? '');
     case 'not-found':
       return renderNotFoundPage();
   }
@@ -63,9 +66,6 @@ skipLink.addEventListener('click', (event) => {
   event.preventDefault();
   main.focus();
 });
-
-// In-page error-summary links also use hash-like hrefs for semantics; they are
-// intercepted in the feedback page so the hash router is never triggered.
 
 window.addEventListener('hashchange', renderCurrentRoute);
 renderCurrentRoute();

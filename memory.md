@@ -8,97 +8,139 @@
 - **Purpose:** Teaching-oriented full-stack app for collecting attendee feedback (event, rating
   1–5, comment) and reviewing persisted feedback. See `docs/PRD.md`.
 - **Repository root:** `F:\WEB_DEVELOPMENT_COURSE\My PROJECT\Event Feedback Management System`
-  (local Git repository initialized on branch `main`; no remote configured).
+  (local Git repository initialized on branch `main`; no remote configured; nothing pushed).
 - **Source PRD file kept at root:** `Event_Feedback_System_Master_PRD_and_Execution_Prompt.md`
   (copy stored at `docs/PRD.md`).
 
 ## Approved scope and stack
 
 - **Facts:** Scope is the MVP defined in `docs/PRD.md` §1.3–1.4 (FR-01–FR-11). Out-of-scope items
-  are listed in AGENTS.md.
-- **Owner authorization record:** The owner authorized G0 scaffold (completed and committed) and
-  then directed proceeding with **Level 1 (G1) frontend pages only**, keeping frontend and backend
-  separate. Levels 2–5 have **not** been authorized or started.
-- **Proposed defaults implemented so far (awaiting explicit owner acceptance of ADRs):**
-  - ADR-001: Node.js 22.23.2 + npm workspaces; Vite vanilla TypeScript frontend; Express 5 +
-    TypeScript API; shared contracts package; SQLite planned for L3.
-  - ADR-002: SQLite with versioned SQL migrations and idempotent seeds (not implemented at G0/L1).
-  - ADR-003: REST JSON API with canonical error envelope (welcome/health only so far).
-  - ADR-004: Zod schemas shared through `packages/contracts`.
-  - ADR-006: ESLint 10 flat config, Prettier 3, Vitest 5, Supertest, Playwright + axe-core.
-  - ADR-005 (review access/privacy) and ADR-007 (deployment model) remain **Proposed; owner
-    decision required** before release or any real-user data collection.
+  are listed in `AGENTS.md`.
+- **Owner authorization record:** Owner authorized G0 scaffold and Level 1 frontend pages, then
+  pasted the Level 1–5 task list (pages, backend routes, SQLite persistence, integration,
+  test/finalize workflow incl. UI improvement, debugging, testing, end-to-end review) as the next
+  instruction. This was treated as authorization to implement and test Levels 2–5 locally, stopping
+  before any deployment. It is not acceptance of the ADR register and not authorization to push,
+  publish, create accounts, or deploy. Recorded in `decision.md` log.
+- **Implemented stack (ADR-001, ADR-006):** Node.js 22.23.2 (pinned `.node-version`; engines
+  `>=22.23.2 <23`), npm 11.6.2 workspaces, TypeScript 6 strict, Vite 8.4.6 + vanilla TS web,
+  Express 5.3 API, shared Zod 4.6 contracts (`@event-feedback/contracts`), ESLint 10 flat config,
+  Prettier 3, Vitest 5.1.2 + Supertest, Playwright 1.66 + axe-core 4.14.
+- **Persistence (ADR-002, implemented at L3):** SQLite via `better-sqlite3@^13.2.0`
+  (+ `@types/better-sqlite3@^9.6.0` dev dep in `apps/api`), verified with Node 22.23.2. Default
+  `DATABASE_PATH=data/event-feedback.sqlite` resolved from repo root (absolute paths and
+  `:memory:` preserved; `data/`/`*.sqlite` Git-ignored). `PRAGMA foreign_keys = ON` on every
+  connection; WAL mode enabled by `openDatabase` (see `apps/api/src/db/database.ts`).
+- **ADR status:** ADR-001, 002, 003, 004, 006 are implemented as Proposals whose owner acceptance
+  is still pending. ADR-005 (review access/privacy/retention) and ADR-007 (hosting/deployment)
+  remain **Proposed; owner decision required** before release or any real-user data collection.
 
 ## Current phase
 
-- **Level 1 / G1 — Frontend pages implemented (2026-12-25); awaiting G1 gate review/acceptance and
-  owner authorization to start Level 2.**
-- Levels 2–5 are **not** started: no product API routes, no database, no migrations/seeds, no
-  persistence, no review page, no deployment. G0 remains accepted at scaffold level.
+- **Levels 1–5 implemented locally (2026-12-25); automated gates pass; formal owner gate
+  acceptance not separately recorded; G6 release is BLOCKED on ADR-005/ADR-007 and explicit owner
+  authorization.** Nothing has been deployed, published, or pushed.
 
 ## Completed work with evidence (2026-12-25)
 
 ### G0 scaffold (committed: `3cd536e`, memory update `7fba16a`)
 
-- Repository scaffold created: root governance files, `apps/web`, `apps/api`,
-  `packages/contracts`, `database/`, `tests/`, `scripts/`, `docs/`, `references/`,
-  `.github/workflows/ci.yml`.
-- Dependency lockfile generated (`package-lock.json`) with npm 11.6.2; versions recorded in
-  `references/framework-notes.md`.
-- Runnable G0 skeleton: Express `GET /api` welcome, `GET /api/health`, JSON 404 envelope, request-id
-  header, 16kb JSON body limit, centralized error handler, graceful shutdown; Vite shell page
-  showing API connection status.
-- Automated baseline tests: unit contracts tests, integration API smoke tests, Playwright e2e smoke
-  and axe-core accessibility smoke.
-- Policy manifests created: `Ponytail.rtk`, `standards.config`, `Test.lint`.
-- Validation tooling: `scripts/validate-scaffold.mjs`, `scripts/release-check.mjs`,
-  `scripts/secret-scan.mjs`.
-- Actual command results are recorded in `docs/SCAFFOLD_VALIDATION.md`.
-- Local Git commits on branch `main` (no remote, nothing pushed). Run `npm ci` after checkout;
-  `node_modules/`, `dist/`, `.env`, `*.sqlite`, Playwright reports are Git-ignored.
+- Repository scaffold, governance files, tooling, lockfile, runnable welcome/health skeleton,
+  baseline tests/scripts; actual checks in `docs/SCAFFOLD_VALIDATION.md`.
 
-### Level 1 frontend (implemented, awaiting G1 gate acceptance)
+### Level 1 frontend (committed: `9fa56bb`, editorial redesign `323735e`)
 
-- **Scope kept frontend-only:** changes live in `apps/web`, new tests under `tests/`, and docs.
-  `apps/api` and `packages/contracts` were **not** modified; the existing skeleton API endpoints
-  remain the only backend behavior.
-- **App shell (`apps/web/index.html`, `apps/web/src/main.ts`):** skip link to `main`, header brand,
-  primary nav (Home · Events · Feedback) with `aria-current="page"`, in-main route announcer live
-  region, footer, hash-based client router (`apps/web/src/router.ts`) with per-route `document.title`
-  and focus management on route change (focus moves to the page `h1`; initial load does not steal
-  focus); unknown hash routes render an accessible not-found page.
-- **Home page (`src/pages/home-page.ts`):** project title, purpose, "How it works" steps, about
-  section, sample-data notice, and existing live API status panel (`#api-status`, `#health-status`).
-- **Events page (`src/pages/events-page.ts`):** four deterministic fictional sample events
-  (`evt-seed-001` … `evt-seed-004` in `src/data/sample-events.ts`) shown as ruled rows with title,
-  date (`<time>`), description, "Sample event" label and per-event "Give feedback" links to
-  `#/feedback?event=<id>`; empty-state branch implemented and unit tested.
-- **Feedback page (`src/pages/feedback-page.ts`):** event select, rating radios 1–5, comment
-  textarea with live trimmed character counter (1–1,000 characters), `noValidate` form with
-  client-side validation (`src/features/feedback/validation.ts`); on invalid submit shows a
-  focusable error summary (`role="alert"`, `tabindex="-1"`, links focus fields without changing the
-  route) plus inline errors and `aria-invalid`; on valid submit shows a focused "Preview only —
-  your feedback was not sent or saved" region. **No request is made on submit** (Playwright asserts
-  zero non-GET requests).
-- **Safe DOM helpers (`src/lib/dom.ts`):** all dynamic content goes through `textContent`/
-  `setAttribute`; no `innerHTML` with user/sample data.
-- **Styling (`src/styles/main.css`):** editorial paper-form design (revised 2026-12-25 at owner
-  request — the first generic blue/slate card-grid pass was rejected as feeling AI-generated).
-  Warm paper background, ink text, system serif headings, one vermilion accent, hairline rules;
-  Home with typographic two-column hero + three-column ruled steps; Events as full-width ruled
-  rows; Feedback as two-column layout with paper-sheet form, numbered fields (01–03) and five-box
-  rating scale. No cards, pills, shadows, external fonts or assets. Responsive at
-  320px/tablet/desktop, visible focus, reduced-motion handling via `prefers-reduced-motion`.
-- **Tests added:** `tests/unit/web-foundation.test.ts` (sample data, router, events view state,
-  validator boundaries), `tests/e2e/navigation.spec.ts` (home/nav/active state/not-found/events
-  selection), `tests/e2e/feedback.spec.ts` (errors, summary focus links, whitespace/overlong/limit
-  comment, valid preview with no POST, reset, responsive overflow), `tests/accessibility/pages.spec.ts`
-  (axe scans for Home, Events, Feedback initial/error/preview, Not found). Existing G0 smoke tests
-  remain and pass.
-- **Actual check results:** recorded in `docs/evidence/g1-acceptance.md`.
-- **Not verified yet:** manual keyboard/screen-reader/contrast/zoom accessibility review and final
-  UI polish are scheduled for L5; coverage tracking for core validators starts at L2 (shared Zod
-  contracts).
+- Hash-routed Home, Events, Feedback, Not-found pages with skip link, `aria-current` nav, route
+  announcer, focus management, client validation, error summary/inline errors, editorial
+  paper-form design. Evidence: `docs/evidence/g1-acceptance.md`. At L4 the client-only sample-data
+  module was removed and pages were wired to the real API.
+
+### Levels 2–5 (implemented 2026-12-25; uncommitted at time of writing — see Git history)
+
+- **Shared contracts (`packages/contracts/src/index.ts`):** events, feedback submission (strict;
+  trimmed eventId/comment, integer rating 1–5, comment 1–1,000), receipt, list item, pagination,
+  query (`eventId`, `limit` 1–100 default 20, `offset` ≥0), limits/labels/messages,
+  `toFieldErrors` (Map + `Object.fromEntries`, safe against `__proto__`).
+- **Backend (`apps/api/src`):**
+  - `GET /api`, `GET /api/health` (runs lightweight DB query; 200 `ok` / 503 `unavailable`),
+    `GET /api/events`, `POST /api/feedback` (201 receipt; 400 `VALIDATION_ERROR` + `fieldErrors`;
+    404 `UNKNOWN_EVENT` incl. FK-race mapping; 413; 429 `RATE_LIMITED`), `GET /api/feedback`
+    (paginated/filtered newest-first `created_at DESC, id DESC`; 400 invalid query; 403
+    `FORBIDDEN` whenever `NODE_ENV=production`), static serving of `apps/web/dist` when present,
+    canonical error envelope, unknown `/api` 404, structured metadata-only logs, graceful shutdown.
+  - In-memory fixed-window throttle (`middleware/rate-limit.ts`) on `POST /api/feedback` only,
+    keyed by `req.ip` with bounded tracked clients; headers `RateLimit-Limit`,
+    `RateLimit-Remaining`, and `Retry-After` on 429; defaults 30 attempts / 60,000 ms via
+    `FEEDBACK_RATE_LIMIT_MAX` / `FEEDBACK_RATE_LIMIT_WINDOW_MS`; disabled with `rateLimit: false`
+    in tests and raised to 1000 for Playwright.
+  - Startup (`server.ts`) opens DB, runs migrations + seeds on every boot (idempotent), builds app
+    with `createApp({ db, nodeEnv, feedbackRateLimit })`; `loadEnv` validates env and loads
+    optional root `.env` without overriding existing vars.
+- **Database (`database/`, `apps/api/src/db`, `repositories`):**
+  - `0001_create_events.sql` (events with title/description/event_date CHECKs),
+    `0002_create_feedback.sql` (feedback FK to events ON UPDATE CASCADE ON DELETE RESTRICT, rating
+    integer/range CHECK, comment length CHECK using SQLite trim whitespace set, `created_at`
+    default `strftime('%Y-%m-%dT%H:%M:%fZ','now')`, two ordering/filter indexes).
+  - `migrations.ts` (`schema_migrations`, filename `NNNN_*.sql`, per-migration transactions),
+    `seeds.ts` + `seeds/events.json` (4 fictional events `evt-seed-001`…`004`,
+    `ON CONFLICT(id) DO NOTHING`), `migrate-cli.ts`/`seed-cli.ts` with root `db:migrate`/`db:seed`.
+  - Repositories use parameterized prepared statements only.
+- **Frontend (`apps/web/src`):**
+  - `services/api.ts`: typed client (`fetchApiInfo`, `fetchHealth`, `fetchEvents`,
+    `createFeedback`, `fetchFeedback`) parsing via contracts, exact expected status (201 for POST),
+    `ApiError` with `code`/`status`/`fieldErrors`/`requestId`, network → `NETWORK_ERROR`, malformed
+    → `INVALID_RESPONSE`.
+  - `pages/events-page.ts`: async load with loading panel, focused error + retry, empty state,
+    list of ruled rows with feedback links.
+  - `pages/feedback-page.ts`: loads events with loading/error/retry; shared-schema validation
+    (`features/feedback/validation.ts`); error summary (`#feedback-error-summary`, role=alert,
+    focusable, links focus fields) + inline errors; server fieldErrors mapped only for known keys;
+    404 `UNKNOWN_EVENT` → event field; 429/network/other errors → `#feedback-submit-error` panel
+    with retry and retained values; pending state disables controls, sets `aria-busy`, focuses
+    `#feedback-pending`, ignores duplicate submits; success only after 201 → resets form, shows
+    focused `#feedback-success` receipt (Event, Rating, Comment, Saved UTC time) with links
+    `#feedback-success-review` (`#/review?event=<id>`), `#/review`, `#feedback-another`.
+  - `pages/review-page.ts`: new Review page at `#/review?event=`; loads events + first page
+    (limit 10) in parallel; filter select `#review-event`, count `#review-count`, cards
+    `.feedback-card` (kicker `Response #<id>`, event `h2`, rating label, comment, UTC time),
+    `#review-load-more`/`#review-more-error`/`#review-end`, empty/filtered-empty states
+    (`#review-clear-filter`, `Share your feedback`), loading/focused error/retry, stale-request
+    token guard.
+  - `pages/home-page.ts` rewritten copy (local demo, review link); `router.ts` review route and
+    `ROUTE_TITLES.review`; `main.ts` review route wiring; `index.html` Review nav link; footer
+    "Teaching project · Fictional sample events · Local demo"; removed
+    `src/data/sample-events.ts`.
+  - `styles/main.css`: editorial paper-form design extended with disabled states, success panel,
+    pending notice, state panels, review page and responsive rules at 320/768/1280px.
+- **Tests:**
+  - Unit: `tests/unit/{contracts,product-contracts,feedback-service,env,web-foundation}.test.ts`
+    — 5 files / 83 tests passing.
+  - Integration: `tests/integration/{system,events,feedback,database}.test.ts` — 4 files / 80 tests
+    passing; temp DBs (`:memory:` / per-test temp dir), restart persistence, FK/CHECK constraints,
+    SQLi-shaped payloads, `__proto__` handling, production 403, throttle.
+  - E2E: `tests/e2e/{smoke,navigation,feedback,review}.spec.ts` — 29 tests passing against built
+    app served by `tests/support/e2e-server.mjs` on port 3001 with fresh temp DB
+    (`%TEMP%/event-feedback-e2e`, stale DB/WAL/SHM removed before boot; `playwright.config.ts`
+    `workers: 1`, `fullyParallel: false`, `FEEDBACK_RATE_LIMIT_MAX=1000`), including hostile HTML
+    inert rendering and network/429/500 failure + retry + duplicate-submit prevention.
+  - Accessibility: `tests/accessibility/{smoke,pages}.spec.ts` — 10 tests passing; axe-core zero
+    violations across home, events (list/error/empty), feedback (initial/validation/pending/success/
+    events-load failure/submit failure), review (list/error/empty), not-found.
+  - `tests/support/e2e-helpers.ts` shared helpers (`submitViaApi`, `horizontalOverflow`,
+    `errorEnvelope`, `UTC_TIMESTAMP_PATTERN`, `runToken`).
+- **Actual check results (2026-12-25):** recorded in `docs/evidence/g5-acceptance-report.md`:
+  format:check, lint, typecheck, build, test:unit (83), test:integration (80), test:e2e (29),
+  test:a11y (10), security:audit (0 vulnerabilities), security:secrets (98 files, 0 findings),
+  validate:scaffold (158 checks), db:migrate/db:seed (temp DB) all exit 0; validate:release exit 1
+  as designed.
+- **Production-like smoke (local only):** `docs/evidence/deployment-smoke-test.md` — built API
+  serves built web assets; health 200; events 4; POST valid 201 trimmed receipt; POST unknown 404;
+  POST invalid rating 400 with fieldErrors; hostile HTML stored/returned literally; GET feedback
+  in production 403 fail-closed; restart in development on same temp DB still lists 2 records;
+  invalid `limit=0` 400; no raw payloads/paths in server logs.
+- **Screenshots:** temporary PNGs at `C:\Users\manda\AppData\Local\Temp\efms-screenshots` (outside
+  repo, not committed) at 1280/768/320 for Home, Events, Feedback, Review, plus 320 error state and
+  1280 success state; developer visual review noted clean hierarchy/no clipping.
 
 ## Known conventions and constraints
 
@@ -109,28 +151,34 @@
   this (`build:contracts`).
 - Local URLs: web dev server `http://localhost:5173`, API `http://127.0.0.1:3001` (dev proxy
   `/api` → `API_PROXY_TARGET`), production-like `http://127.0.0.1:3001`.
-- Level 1 navigation uses hash routes (`#/home`, `#/events`, `#/feedback`), so no server rewrite is
-  required; backend remains unchanged. Browser tests load the built bundle served by the API on
-  port 3001 (`npm run build` required before `test:e2e` / `test:a11y`).
-- Browser feedback validation at L1 is interim UX-only code; server-authoritative validation via
-  shared Zod schemas is planned for L2/L4.
+- Frontend uses hash routes (`#/home`, `#/events`, `#/feedback`, `#/review`), so no server rewrite
+  is required; built assets are served by the API on port 3001 for `npm start` and Playwright.
+- Browser tests require `npm run build` after frontend changes and free ports 3001/5173; the temp
+  DB used by Playwright is outside the repo and reset on each run.
+- Do not create `docs/evidence/g6-owner-authorization.md` or write fabricated authorization;
+  `validate:release` must stay fail-closed until owner decides ADR-005/ADR-007 and authorizes G6.
 
 ## Outstanding blockers / open items
 
-- G1 gate acceptance by the owner and explicit authorization to begin Level 2.
-- Owner decisions: ADR-005 (review access, privacy, retention), ADR-007 (hosting/deployment
-  provider), explicit acceptance of ADR-001..004/006.
-- `db:migrate` / `db:seed` scripts do not exist until Level 3.
-- `npm run validate:release` fails closed until G5/G6 evidence exists (expected).
-- Secret scanning uses a local baseline heuristic (`scripts/secret-scan.mjs`); dedicated tools
-  (gitleaks/trufflehog) were not installed and no remote CI exists.
-- Manual accessibility review (keyboard-only full flow, screen reader, 200% zoom, reduced motion)
-  is **not done**; automated axe scans are necessary but not sufficient.
+- **Owner decisions:** ADR-005 (review access mechanism, privacy notice, retention/deletion) and
+  ADR-007 (hosting, costs, HTTPS, persistent disk, backups); explicit acceptance of ADR-001–004/006.
+- G6 deployment/staging smoke/backup-restore drill/explicit `AUTHORIZED` record — all pending;
+  production review endpoint currently returns 403 unconditionally until ADR-005 is implemented.
+- Formal owner acceptance of G0–G5 gates has not been recorded separately; evidence is recorded.
+- Independent human accessibility audit (screen reader, 200% zoom, full keyboard session) and
+  independent security audit were **not** performed; only developer self-review + automated checks
+  are recorded (`docs/evidence/accessibility-manual-review.md`, `security-review.md`).
+- Coverage instrumentation is not configured; ≥80% coverage target is unmeasured (disclosed gap).
+- Baseline secret scan is heuristic; no gitleaks/trufflehog/SAST/DAST; no remote CI executed.
+- Rate limiter is in-memory per process; no `trust proxy` config; no CSP/security headers
+  middleware beyond removing `X-Powered-By`.
+- `npm run validate:release` fails closed (exit 1) until G6 evidence exists (expected).
 
 ## Next prioritized task
 
-- **Next phase:** Level 2 / G2 — Backend setup (owners: Backend & Data Engineer with QA/Security):
-  define shared event/feedback Zod contracts and validators, add `GET /api/events` and
-  `POST /api/feedback` receipt endpoint with contract tests and canonical error envelopes, keep
-  interim data explicitly non-persistent and marked as such. **Blocked on owner authorization to
-  start Level 2** and G1 acceptance. See `docs/ROADMAP.md`, `docs/API.md`, `docs/TEST_PLAN.md`.
+- **Owner decision point (G5/G6):** review evidence in `docs/evidence/g5-acceptance-report.md`,
+  decide ADR-005 and ADR-007 in `decision.md`, then authorize one of: (a) local-only teaching demo
+  as-is, or (b) implement the approved reviewer access mechanism and production hardening (auth,
+  `trust proxy`, security headers, backups, staging smoke) before recording explicit
+  `AUTHORIZED` G6 release evidence and running `npm run validate:release`. Until then, do not
+  deploy, push, or expose the demo publicly.

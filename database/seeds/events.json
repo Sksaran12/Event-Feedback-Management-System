@@ -1,0 +1,26 @@
+[
+  {
+    "id": "evt-seed-001",
+    "title": "Community Tech Meetup",
+    "description": "An evening of short talks on web accessibility, local-first apps, and developer tooling.",
+    "eventDate": "2027-01-15"
+  },
+  {
+    "id": "evt-seed-002",
+    "title": "Campus Web Dev Workshop",
+    "description": "A hands-on beginner workshop covering semantic HTML, CSS layout, and TypeScript basics.",
+    "eventDate": "2027-02-07"
+  },
+  {
+    "id": "evt-seed-003",
+    "title": "Open Source Contribution Day",
+    "description": "A friendly sprint for first-time contributors working on documentation, tests, and bug fixes.",
+    "eventDate": "2027-03-21"
+  },
+  {
+    "id": "evt-seed-004",
+    "title": "Design Systems Roundtable",
+    "description": "A discussion on design tokens, component libraries, and accessible design reviews.",
+    "eventDate": "2027-04-10"
+  }
+]

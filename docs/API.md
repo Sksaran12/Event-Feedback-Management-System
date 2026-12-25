@@ -6,37 +6,32 @@ Base URL (dev): `/api` via Vite proxy on `http://localhost:5173` or directly on
 All JSON responses use `Content-Type: application/json`. Every response includes an `X-Request-Id`
 header. No `X-Powered-By` header is sent.
 
-Status legend: **Implemented (G0)** = exists in the scaffold skeleton and is covered by smoke
-tests. **Planned (L2–L4)** = specified here; must not be treated as existing until implemented and
-tested at the named gate.
-
-**Level 1 note (2026-12-25):** No API changes were made at Level 1. The frontend uses hash routes
-(`#/home`, `#/events`, `#/feedback`) and client-only synthetic sample data; it calls only the
-existing `GET /api` and `GET /api/health` endpoints for the Home status panel. `GET /api/events`,
-`POST /api/feedback`, and `GET /api/feedback` below remain planned.
+Status legend: **Implemented (L2–L4)** = exists in this repository and is covered by automated
+unit/integration/browser tests recorded in `docs/evidence/g5-acceptance-report.md`. Development/test
+mode serves the local demo review endpoint; production mode fails closed on review (see
+`GET /api/feedback` and ADR-005).
 
 ## Error envelope (implemented)
 
 ```json
 {
   "error": {
-    "code": "NOT_FOUND",
-    "message": "The requested API resource was not found.",
+    "code": "VALIDATION_ERROR",
+    "message": "The request contains invalid feedback fields.",
     "requestId": "uuid",
-    "fieldErrors": { "field": "optional message" }
+    "fieldErrors": { "comment": "Enter a comment." }
   }
 }
 ```
 
-- `code`: stable machine-readable string (`NOT_FOUND`, `INVALID_JSON`, `PAYLOAD_TOO_LARGE`,
-  `INTERNAL_ERROR` at G0; `VALIDATION_ERROR`, `UNKNOWN_EVENT`, `RATE_LIMITED`, `UNAUTHORIZED`,
-  `FORBIDDEN` planned).
+- `code`: stable machine-readable string: `NOT_FOUND`, `INVALID_JSON`, `PAYLOAD_TOO_LARGE`,
+  `INTERNAL_ERROR`, `VALIDATION_ERROR`, `UNKNOWN_EVENT`, `RATE_LIMITED`, `FORBIDDEN`.
 - `message`: safe human-readable message; never stack traces, SQL, credentials, or payload echoes.
-- `requestId`: optional but always included for implemented error paths.
-- `fieldErrors`: optional map for validation failures (planned L2).
+- `requestId`: always included for error responses.
+- `fieldErrors`: present for `VALIDATION_ERROR`; maps field names to first message per field.
 - Error responses never reflect executable HTML.
 
-## Implemented endpoints (G0)
+## Endpoints (implemented)
 
 ### `GET /api`
 
@@ -57,28 +52,17 @@ Contract: `apiInfoSchema` in `packages/contracts/src/index.ts` (strict object).
 
 ### `GET /api/health`
 
-Readiness check for the current process.
+Readiness check for the process and its SQLite connection.
 
-**200 OK** `{ "status": "ok" }`
-
-When required dependencies exist (L3+ database) and are unavailable, this endpoint must return
-**503** `{ "status": "unavailable" }` with no credential, database path, or stack disclosure.
+- **200 OK** `{ "status": "ok" }` when the database answers a lightweight query.
+- **503 Service Unavailable** `{ "status": "unavailable" }` when the database is closed or
+  unhealthy. No credentials, database path, or stack details are disclosed.
 
 Contract: `healthResponseSchema`.
 
-### Unknown `/api/*` routes (implemented)
+### `GET /api/events`
 
-**404 Not Found** with the canonical envelope and code `NOT_FOUND`.
-
-### Request body handling (implemented middleware)
-
-- JSON body limit: **16 kb** (`express.json({ limit: '16kb' })`).
-- Malformed JSON → **400** `INVALID_JSON`.
-- Body larger than limit → **413** `PAYLOAD_TOO_LARGE`.
-
-## Planned endpoints (NOT implemented yet)
-
-### `GET /api/events` — Planned L2
+Returns the stored (seeded, fictional) events ordered deterministically by date then id.
 
 **200 OK**
 
@@ -88,17 +72,18 @@ Contract: `healthResponseSchema`.
     {
       "id": "evt-seed-001",
       "title": "Community Tech Meetup",
-      "description": "Optional short description",
-      "eventDate": "2026-01-15"
+      "description": "An evening of short talks on web accessibility, local-first apps, and developer tooling.",
+      "eventDate": "2027-01-15"
     }
   ]
 }
 ```
 
-- Deterministic fictional seed events (at least three), clearly marked as sample data (L3 seeds
-  replace interim fixture data). Empty list returns `{ "events": [] }` with 200.
+- `description` and `eventDate` may be `null`.
+- Empty table returns `{ "events": [] }` with 200.
+- Contract: `eventsResponseSchema` (`eventSchema` items).
 
-### `POST /api/feedback` — Planned L2 (validation), persistent at L3/L4
+### `POST /api/feedback`
 
 Request body:
 
@@ -108,9 +93,11 @@ Request body:
 
 | Field | Rules |
 |---|---|
-| `eventId` | Required non-empty string; must reference an existing event. |
-| `rating` | Required integer from 1 to 5 inclusive (reject strings, floats, booleans, null). |
+| `eventId` | Required non-empty trimmed string (max 64 chars); must reference an existing event. |
+| `rating` | Required integer from 1 to 5 inclusive (rejects strings, floats, booleans, null). |
 | `comment` | Required string; trimmed non-empty; 1–1,000 characters after trimming. |
+
+Unknown fields are rejected (`strict` schema; no mass assignment of `id` or `createdAt`).
 
 Responses:
 
@@ -124,26 +111,33 @@ Responses:
     "createdAt": "2026-12-25T10:00:00.000Z"
   }
   ```
-  `createdAt` is a server-generated UTC ISO-8601 timestamp. Response echoes the saved trimmed
-  comment and rating.
-- **400 Bad Request** — `VALIDATION_ERROR` with `fieldErrors` keyed by field name (e.g. blank
-  comment, rating 0/6/2.5/"5", comment over 1,000 characters, missing/unknown fields).
-- **404 Not Found** — `UNKNOWN_EVENT` when `eventId` does not exist; no insert occurs.
-- **413 Payload Too Large** — body beyond limit.
-- **429 Too Many Requests** — when submission throttling is enabled (planned L2+).
-- **500 Internal Server Error** — generic `INTERNAL_ERROR`; no partial/duplicate record. Uncertain
-  network retries are not promised exactly-once processing unless an idempotency mechanism is
-  deliberately designed and tested.
+  `createdAt` is a server-generated UTC ISO-8601 timestamp (millisecond precision) generated by
+  SQLite, never accepted from the client. Response echoes the saved trimmed comment and rating.
+  Contract: `feedbackReceiptSchema`.
+- **400 Bad Request** — `VALIDATION_ERROR` with `fieldErrors` keyed by field name (blank/whitespace
+  comment, rating `0`/`6`/`2.5`/`"5"`/`null`, comment over 1,000 trimmed characters, non-object
+  body, missing/unknown fields). No insert occurs.
+- **404 Not Found** — `UNKNOWN_EVENT` when `eventId` does not exist (or a race-time FK violation);
+  no insert occurs.
+- **413 Payload Too Large** — body beyond the 16kb JSON limit (`PAYLOAD_TOO_LARGE`).
+- **429 Too Many Requests** — `RATE_LIMITED` when the in-memory submission throttle is exceeded
+  (default 30 attempts per 60,000 ms per direct client IP, configurable via
+  `FEEDBACK_RATE_LIMIT_MAX` / `FEEDBACK_RATE_LIMIT_WINDOW_MS`). Responses include
+  `RateLimit-Limit`, `RateLimit-Remaining`, and on 429 `Retry-After` (seconds). The throttle is
+  not persisted and is per process.
+- **500 Internal Server Error** — generic `INTERNAL_ERROR`; no stack traces, SQL, or payloads.
+  Duplicate submissions are prevented in the UI while a request is pending; uncertain network
+  retries are acknowledged as separate requests (no idempotency key mechanism is promised).
 
-### `GET /api/feedback?eventId=&limit=&offset=` — Planned L2/L3/L4
+### `GET /api/feedback?eventId=&limit=&offset=`
 
 Query parameters:
 
 | Parameter | Rules | Default |
 |---|---|---|
-| `eventId` | Optional non-empty string; filters to one event. Unknown event id returns 200 with empty list (or 400 if malformed). | none |
-| `limit` | Integer 1–100 | 20 |
-| `offset` | Integer ≥ 0 | 0 |
+| `eventId` | Optional non-empty trimmed string (max 64 chars); filters to one event. Unknown event id returns 200 with an empty list. | none |
+| `limit` | Whole number 1–100 | 20 |
+| `offset` | Whole number ≥ 0 | 0 |
 
 Ordering: newest first by `created_at DESC, id DESC` (stable tiebreaker).
 
@@ -165,29 +159,45 @@ Ordering: newest first by `created_at DESC, id DESC` (stable tiebreaker).
 }
 ```
 
-- **400 Bad Request** — invalid `limit`/`offset` (non-integer, 0, >100, negative offset).
-- **401/403** — access denied when reviewer access control applies (ADR-005). Production must fail
-  closed until the owner approves an access mechanism; local demo mode is not for public exposure.
-- Reviewer-only fields (if later introduced) must be documented here; public exposure is not
-  assumed.
+- **400 Bad Request** — `VALIDATION_ERROR` for invalid `limit`/`offset` (non-integer, 0, >100,
+  negative offset), empty/overlong `eventId`, or unknown query parameters; includes `fieldErrors`.
+- **403 Forbidden** — `FORBIDDEN` when the server runs with `NODE_ENV=production`: the review route
+  fails closed until an access-control mechanism is approved (ADR-005) and implemented.
+- Development/test ("local demo") mode serves the list without authentication and must not be
+  exposed publicly.
+- Contract: `feedbackListResponseSchema` (`feedbackItemSchema`, `paginationSchema`).
+
+### Unknown `/api/*` routes (implemented)
+
+**404 Not Found** with the canonical envelope and code `NOT_FOUND`.
+
+### Request body handling (implemented middleware)
+
+- JSON body limit: **16 kb** (`express.json({ limit: '16kb' })`).
+- Malformed JSON → **400** `INVALID_JSON`.
+- Body larger than limit → **413** `PAYLOAD_TOO_LARGE`.
 
 ## Validation and shared contracts
 
-`packages/contracts` owns runtime Zod schemas and exported types. Backend validation is
-authoritative; client validation is only for UX. Product schemas (`eventSchema`,
-`createFeedbackSchema`, `feedbackItemSchema`, `paginationSchema`) are added at L2 together with
-unit tests for blank/whitespace comments, rating boundaries, unknown types, and length limits.
+`packages/contracts` owns runtime Zod 4 schemas and exported inferred types:
+`eventSchema`, `eventsResponseSchema`, `createFeedbackSchema`, `feedbackReceiptSchema`,
+`feedbackItemSchema`, `paginationSchema`, `feedbackListResponseSchema`, `feedbackQuerySchema`,
+plus field limit constants (`MIN_COMMENT_LENGTH`, `MAX_COMMENT_LENGTH`, `RATING_VALUES`,
+`RATING_LABELS`, `DEFAULT_FEEDBACK_PAGE_LIMIT`, `MAX_FEEDBACK_PAGE_LIMIT`) and shared messages.
+`toFieldErrors` flattens Zod issues into a safe own-property map (hostile keys such as
+`__proto__` cannot mutate prototypes). Backend validation is authoritative; the web client reuses
+the same schemas for immediate UX hints and parses every API response/error with them.
 
 ## HTTP status code summary
 
 | Status | When |
 |---|---|
-| 200 | Successful GET |
+| 200 | Successful GET (welcome, health, events, feedback list) |
 | 201 | Feedback created |
-| 400 | Invalid JSON, query params, or body validation failure |
-| 401 / 403 | Reviewer access denied where access control applies |
+| 400 | Invalid JSON, invalid query parameters, or body validation failure |
+| 403 | Production review route fails closed until ADR-005 access control exists |
 | 404 | Unknown API route or unknown event on submission |
 | 413 | JSON body exceeds 16kb limit |
-| 429 | Rate limit exceeded (public submission, planned) |
+| 429 | Submission throttle exceeded (in-memory per client) |
 | 500 | Unexpected server error (sanitized) |
-| 503 | Health check when a required dependency is unavailable (L3+) |
+| 503 | Health check when the database connection is unavailable |

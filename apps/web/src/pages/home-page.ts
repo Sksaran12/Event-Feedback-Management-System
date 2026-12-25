@@ -67,7 +67,7 @@ export function renderHomePage(): HTMLElement {
   return el('div', { className: 'page page-home' }, [
     el('section', { className: 'home-hero', attrs: { 'aria-labelledby': 'home-title' } }, [
       el('div', { className: 'home-hero-title' }, [
-        el('p', { className: 'kicker', text: 'A teaching project · Level 1 sample edition' }),
+        el('p', { className: 'kicker', text: 'A teaching project · Local demo edition' }),
         el(
           'h1',
           {
@@ -80,7 +80,7 @@ export function renderHomePage(): HTMLElement {
       el('div', { className: 'home-hero-aside' }, [
         el('p', {
           className: 'lead',
-          text: 'Collect honest attendee feedback for every event, then read it back in one clear place. The project grows one level at a time — from these pages to a real API and a persistent database.',
+          text: 'Collect honest attendee feedback for every event, then read it back in one clear place. The pages, API, and SQLite database now work together end to end on this machine.',
         }),
         el('div', { className: 'button-row' }, [
           el('a', {
@@ -96,7 +96,7 @@ export function renderHomePage(): HTMLElement {
         ]),
         el('p', {
           className: 'note home-note',
-          text: 'Sample edition: events are fictional and anything you type stays in this browser tab. Nothing is sent or saved yet.',
+          text: 'Local demo edition: events are fictional sample data. Feedback you submit is stored in this local database and shown on the Review page.',
         }),
       ]),
     ]),
@@ -105,18 +105,18 @@ export function renderHomePage(): HTMLElement {
       el('ol', { className: 'steps', attrs: { role: 'list' } }, [
         renderStep(
           '01',
-          'Browse sample events',
-          'Four fictional events stand in for the real list, each with a date, a short description and a direct way to give feedback.',
+          'Browse the sample events',
+          'Four fictional events are seeded into the local database, each with a date, a short description and a direct way to give feedback.',
         ),
         renderStep(
           '02',
           'Write your feedback',
-          'Pick the event, score it from 1 to 5 and leave a comment. The form checks your entries before moving on.',
+          'Pick the event, score it from 1 to 5 and leave a comment. The form checks your entries, then the API saves them.',
         ),
         renderStep(
           '03',
           'Review saved responses',
-          'Once the backend and database levels are built, submitted feedback will be stored and shown to organizers here.',
+          'Every saved response appears on the Review page, newest first, with its event, rating, comment and submission time.',
         ),
       ]),
     ]),
@@ -127,8 +127,14 @@ export function renderHomePage(): HTMLElement {
         el('h2', { text: 'About this project', attrs: { id: 'about-heading' } }),
         el('div', {}, [
           el('p', {
-            text: 'The finished MVP lets an attendee leave feedback for an event and lets an organizer review every saved response. These pages are the first step: the full flow — API, SQLite storage and the review view — is added level by level.',
+            text: 'The MVP lets an attendee leave feedback for an event and lets an organizer review saved responses. The frontend, Express API, shared contracts and SQLite storage are connected. Reviewer access control and hosting for production are still open owner decisions, so this build runs as a local demo only.',
           }),
+          el('p', {}, [
+            el('a', { text: 'Review saved feedback', attrs: { href: '#/review' } }),
+            ' or ',
+            el('a', { text: 'share your feedback', attrs: { href: '#/feedback' } }),
+            ' to try the full flow.',
+          ]),
           createStatusPanel(),
         ]),
       ],

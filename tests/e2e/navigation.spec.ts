@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { errorEnvelope } from '../support/e2e-helpers';
 
-test.describe('Level 1 home, navigation, and events', () => {
-  test('home page shows title, purpose, sample-data notice, and active Home nav', async ({
+test.describe('home, navigation, and events', () => {
+  test('home page shows title, purpose, fictional-data notice, and active Home nav', async ({
     page,
   }) => {
     await page.goto('/');
@@ -11,7 +12,9 @@ test.describe('Level 1 home, navigation, and events', () => {
       page.getByRole('heading', { level: 1, name: 'Event Feedback Management System' }),
     ).toBeVisible();
     await expect(page.getByText('Collect honest attendee feedback for every event')).toBeVisible();
-    await expect(page.getByText(/Sample edition: events are fictional/)).toBeVisible();
+    await expect(
+      page.getByText(/Local demo edition: events are fictional sample data/),
+    ).toBeVisible();
 
     const nav = page.getByRole('navigation', { name: 'Primary' });
     await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
@@ -23,6 +26,10 @@ test.describe('Level 1 home, navigation, and events', () => {
       'aria-current',
       'page',
     );
+    await expect(nav.getByRole('link', { name: 'Review' })).not.toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 
   test('primary navigation switches pages with focus and accessible active state', async ({
@@ -30,6 +37,7 @@ test.describe('Level 1 home, navigation, and events', () => {
   }) => {
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Primary' });
+    const announcer = page.locator('#route-announcer');
 
     await nav.getByRole('link', { name: 'Events' }).click();
     await expect(page).toHaveURL(/#\/events$/);
@@ -40,9 +48,7 @@ test.describe('Level 1 home, navigation, and events', () => {
       'aria-current',
       'page',
     );
-    await expect(page.locator('#route-announcer')).toHaveText(
-      'Events | Event Feedback Management System loaded.',
-    );
+    await expect(announcer).toHaveText('Events | Event Feedback Management System loaded.');
 
     await nav.getByRole('link', { name: 'Feedback' }).click();
     await expect(page).toHaveURL(/#\/feedback$/);
@@ -53,6 +59,15 @@ test.describe('Level 1 home, navigation, and events', () => {
     await expect(nav.getByRole('link', { name: 'Feedback' })).toHaveAttribute(
       'aria-current',
       'page',
+    );
+
+    await nav.getByRole('link', { name: 'Review' }).click();
+    await expect(page).toHaveURL(/#\/review$/);
+    await expect(page).toHaveTitle('Review feedback | Event Feedback Management System');
+    await expect(page.getByRole('heading', { level: 1, name: 'Review feedback' })).toBeFocused();
+    await expect(nav.getByRole('link', { name: 'Review' })).toHaveAttribute('aria-current', 'page');
+    await expect(announcer).toHaveText(
+      'Review feedback | Event Feedback Management System loaded.',
     );
 
     await nav.getByRole('link', { name: 'Home' }).click();
@@ -82,12 +97,13 @@ test.describe('Level 1 home, navigation, and events', () => {
     ).toHaveAttribute('aria-current', 'page');
   });
 
-  test('events page lists fictional sample events with feedback actions', async ({ page }) => {
+  test('events page lists stored events from the API with feedback actions', async ({ page }) => {
     await page.goto('/#/events');
 
     await expect(page).toHaveTitle('Events | Event Feedback Management System');
     await expect(page.getByRole('heading', { level: 1, name: 'Events' })).toBeVisible();
     await expect(page.getByText(/Fictional sample data only/)).toBeVisible();
+    await expect(page.locator('#events-count')).toHaveText('4 events');
 
     const rows = page.locator('article.event-row');
     await expect(rows).toHaveCount(4);
@@ -97,6 +113,7 @@ test.describe('Level 1 home, navigation, and events', () => {
     await expect(rows.first().locator('time')).toHaveAttribute('datetime', '2027-01-15');
     await expect(rows.first().getByText('Sample event')).toBeVisible();
     await expect(page.getByRole('link', { name: /Give feedback for / })).toHaveCount(4);
+    await expect(page.locator('#events-content')).toHaveAttribute('aria-busy', 'false');
 
     await rows
       .nth(1)
@@ -107,5 +124,70 @@ test.describe('Level 1 home, navigation, and events', () => {
       page.getByRole('heading', { level: 1, name: 'Share your feedback' }),
     ).toBeVisible();
     await expect(page.locator('#feedback-event')).toHaveValue('evt-seed-002');
+  });
+
+  test('events page shows loading, error with retry, and recovers', async ({ page }) => {
+    let requests = 0;
+    let failNext = true;
+    await page.route('**/api/events', async (route) => {
+      requests += 1;
+      if (failNext) {
+        failNext = false;
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        await route.fulfill({
+          status: 500,
+          contentType: 'application/json',
+          body: errorEnvelope('INTERNAL_ERROR', 'The events list could not be loaded.'),
+        });
+        return;
+      }
+      await route.continue();
+    });
+
+    await page.goto('/#/events');
+
+    // Loading state is announced before the failing request completes.
+    await expect(page.locator('#events-content .state-panel-loading')).toContainText(
+      'Loading events…',
+    );
+
+    const panel = page.locator('#events-content .state-panel-error');
+    await expect(panel).toBeVisible();
+    await expect(
+      panel.getByRole('heading', { level: 2, name: 'Events could not be loaded' }),
+    ).toBeFocused();
+    await expect(panel).toContainText('The events list could not be loaded.');
+    await expect(page.locator('#events-count')).toHaveText('Events unavailable');
+
+    await panel.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.locator('article.event-row')).toHaveCount(4);
+    await expect(page.locator('#events-count')).toHaveText('4 events');
+    await expect(page.locator('#events-content')).toHaveAttribute('aria-busy', 'false');
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Community Tech Meetup' }),
+    ).toBeFocused();
+    expect(requests).toBe(2);
+  });
+
+  test('events page shows an empty state when the API returns no events', async ({ page }) => {
+    await page.route('**/api/events', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ events: [] }),
+      });
+    });
+
+    await page.goto('/#/events');
+
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'No events available yet' }),
+    ).toBeVisible();
+    await expect(page.locator('#events-count')).toHaveText('0 events');
+    await expect(page.getByRole('link', { name: 'Back to Home' })).toHaveAttribute(
+      'href',
+      '#/home',
+    );
+    await expect(page.locator('article.event-row')).toHaveCount(0);
   });
 });

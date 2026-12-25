@@ -2,9 +2,9 @@
   "$comment": "Project-defined test, lint, type, and security gate contract (JSON). Every command listed in checks exists in package.json or scripts/ and is validated by scripts/validate-scaffold.mjs.",
   "schemaVersion": "1.0.0",
   "project": "event-feedback-management-system",
-  "currentPhase": "G0",
+  "currentPhase": "L5",
   "statusDefinitions": {
-    "PASS": "Command was executed in this workspace and exited 0, with evidence recorded in docs/SCAFFOLD_VALIDATION.md or later gate evidence.",
+    "PASS": "Command was executed in this workspace and exited 0, with evidence recorded in docs/SCAFFOLD_VALIDATION.md, docs/evidence/g1-acceptance.md, or docs/evidence/g5-acceptance-report.md.",
     "FAIL": "Command was executed and exited non-zero; root cause must be fixed and rerun.",
     "BLOCKED": "Command could not be executed (missing runtime, dependency, browser, credential, or authorization); not a pass.",
     "NOT_APPLICABLE": "Check does not apply to the current phase and a justification is recorded."
@@ -61,8 +61,8 @@
       "phase": "G0",
       "command": "npm run test:unit",
       "required": true,
-      "expectedOutcome": "Exit 0; all scaffold contract unit tests pass.",
-      "evidence": "docs/SCAFFOLD_VALIDATION.md#G0-05"
+      "expectedOutcome": "Exit 0; all unit tests pass (G0 contracts, L2 product contracts/service/env, L4 web foundation/formatting/validation).",
+      "evidence": "docs/evidence/g5-acceptance-report.md"
     },
     {
       "id": "G0-INT-01",
@@ -70,8 +70,8 @@
       "phase": "G0",
       "command": "npm run test:integration",
       "required": true,
-      "expectedOutcome": "Exit 0; API smoke skeleton tests pass (welcome, health, 404 envelope, invalid JSON, 413 body limit).",
-      "evidence": "docs/SCAFFOLD_VALIDATION.md#G0-05"
+      "expectedOutcome": "Exit 0; API integration tests pass (welcome/health, 404/400/413 envelopes, events, feedback submission/validation/throttle, review listing/filter/pagination/production 403, SQLite migrations/seeds/constraints/FK/restart persistence).",
+      "evidence": "docs/evidence/g5-acceptance-report.md"
     },
     {
       "id": "G0-E2E-01",
@@ -79,8 +79,8 @@
       "phase": "G0",
       "command": "npm run test:e2e",
       "required": true,
-      "expectedOutcome": "Exit 0 after Playwright Chromium is installed; built shell loads and displays API-connected status; skip link moves focus.",
-      "evidence": "docs/SCAFFOLD_VALIDATION.md#G0-05"
+      "expectedOutcome": "Exit 0 after Playwright Chromium is installed; smoke, navigation, feedback (real POST, validation, failure/retry, pending guard), review (list/filter/pagination/empty/error/hostile text), and responsive checks pass against the built app with an isolated temp SQLite database.",
+      "evidence": "docs/evidence/g5-acceptance-report.md"
     },
     {
       "id": "G0-A11Y-01",
@@ -88,8 +88,8 @@
       "phase": "G0",
       "command": "npm run test:a11y",
       "required": true,
-      "expectedOutcome": "Exit 0 after Playwright Chromium is installed; axe-core reports zero automatically detectable violations on the shell page.",
-      "evidence": "docs/SCAFFOLD_VALIDATION.md#G0-05"
+      "expectedOutcome": "Exit 0 after Playwright Chromium is installed; axe-core reports zero automatically detectable violations on the shell and product pages/states (home, events list/error/empty, feedback initial/error/pending/success/failure, review list/error/empty, not-found).",
+      "evidence": "docs/evidence/g5-acceptance-report.md"
     },
     {
       "id": "G0-AUDIT-01",
@@ -98,7 +98,7 @@
       "command": "npm run security:audit",
       "required": true,
       "expectedOutcome": "Exit 0; npm audit reports no high or critical vulnerabilities.",
-      "evidence": "docs/SCAFFOLD_VALIDATION.md#G0-06"
+      "evidence": "docs/evidence/security-review.md"
     },
     {
       "id": "G0-SECRETS-01",
@@ -107,41 +107,35 @@
       "command": "npm run security:secrets",
       "required": true,
       "expectedOutcome": "Exit 0; baseline heuristic secret scan finds no credential-like patterns in Git-visible files.",
-      "evidence": "docs/SCAFFOLD_VALIDATION.md#G0-06"
-    }
-  ],
-  "pendingChecks": [
+      "evidence": "docs/evidence/security-review.md"
+    },
     {
       "id": "L3-DB-MIGRATE",
       "category": "database",
       "phase": "L3",
-      "command": "npm run db:migrate (not implemented yet)",
-      "status": "pending_not_implemented",
-      "reason": "Database level has not started (G0 SCAFFOLD ONLY). Commands and tests will be added at L3 and registered in this manifest."
+      "command": "npm run db:migrate",
+      "required": true,
+      "expectedOutcome": "Exit 0; applies pending SQL migrations in order inside transactions and records them in schema_migrations; repeat run applies none.",
+      "evidence": "docs/evidence/g5-acceptance-report.md"
     },
     {
       "id": "L3-DB-SEED",
       "category": "database",
       "phase": "L3",
-      "command": "npm run db:seed (not implemented yet)",
-      "status": "pending_not_implemented",
-      "reason": "Seeds depend on migrations; added and verified at L3."
-    },
+      "command": "npm run db:seed",
+      "required": true,
+      "expectedOutcome": "Exit 0; inserts deterministic fictional seed events; repeat run inserts none and skips existing ids.",
+      "evidence": "docs/evidence/g5-acceptance-report.md"
+    }
+  ],
+  "pendingChecks": [
     {
       "id": "RELEASE-CHECK",
       "category": "release-gate",
       "phase": "G5/G6",
       "command": "npm run validate:release",
       "status": "implemented_fails_closed",
-      "reason": "Expected non-zero at G0: mandatory docs/evidence/ release artifacts do not exist until G5/G6. Fail-closed behavior is intentional."
-    },
-    {
-      "id": "L1-L5-PRODUCT-TESTS",
-      "category": "acceptance",
-      "phase": "L1-L5",
-      "command": "See docs/TEST_PLAN.md test cases mapped to FR-01-FR-11",
-      "status": "pending_not_implemented",
-      "reason": "Product features are out of scope for G0; each must be implemented and evidenced at its gate."
+      "reason": "Expected non-zero at L5: docs/evidence/g6-owner-authorization.md (and a real staging smoke test) do not exist because ADR-005/ADR-007 are unaccepted and deployment is not authorized. Fail-closed behavior is intentional."
     }
   ],
   "manualChecks": [
@@ -149,25 +143,29 @@
       "id": "MANUAL-SECURITY-REVIEW",
       "phase": "G5",
       "method": "Independent threat-model and security review recorded at docs/evidence/security-review.md",
-      "requiredBefore": "G5 release candidate acceptance"
+      "requiredBefore": "G5 release candidate acceptance",
+      "status": "developer self-review recorded; independent audit not performed"
     },
     {
       "id": "MANUAL-A11Y-REVIEW",
       "phase": "G5",
       "method": "Manual keyboard, focus, label, error announcement, contrast and reflow review recorded at docs/evidence/accessibility-manual-review.md",
-      "requiredBefore": "G5 release candidate acceptance"
+      "requiredBefore": "G5 release candidate acceptance",
+      "status": "developer self-review recorded; screen-reader/independent audit not performed"
     },
     {
       "id": "OWNER-ACCESS-DECISION",
       "phase": "Pre-release",
       "method": "Owner approves review access, privacy, and retention policy in decision.md ADR-005",
-      "requiredBefore": "Any public exposure or real-user data collection"
+      "requiredBefore": "Any public exposure or real-user data collection",
+      "status": "pending owner decision"
     },
     {
       "id": "OWNER-RELEASE-AUTH",
       "phase": "G6",
       "method": "Owner records explicit AUTHORIZED release decision in docs/evidence/g6-owner-authorization.md",
-      "requiredBefore": "Production deployment"
+      "requiredBefore": "Production deployment",
+      "status": "pending owner decision; file intentionally absent"
     }
   ]
 }

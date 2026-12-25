@@ -26,6 +26,12 @@ jobs:
       - run: npm run test:unit
       - run: npm run test:integration
       - run: npm run build
+      - run: npm run db:migrate
+        env:
+          DATABASE_PATH: ${{ runner.temp }}/efms-ci.sqlite
+      - run: npm run db:seed
+        env:
+          DATABASE_PATH: ${{ runner.temp }}/efms-ci.sqlite
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - run: npm run test:a11y

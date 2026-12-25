@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  findSampleEvent,
-  formatEventDate,
-  SAMPLE_EVENTS,
-} from '../../apps/web/src/data/sample-events';
+import type { Event } from '@event-feedback/contracts';
 import {
   MAX_COMMENT_LENGTH,
   RATING_LABELS,
@@ -11,44 +7,56 @@ import {
   validateFeedbackDraft,
   type FeedbackDraft,
 } from '../../apps/web/src/features/feedback/validation';
+import { formatEventDate, formatSubmittedAt } from '../../apps/web/src/lib/format';
 import { getEventsViewState } from '../../apps/web/src/pages/events-page';
-import { buildFeedbackHash, parseRoute } from '../../apps/web/src/router';
+import { REVIEW_PAGE_SIZE } from '../../apps/web/src/pages/review-page';
+import {
+  buildFeedbackHash,
+  buildReviewHash,
+  parseRoute,
+  ROUTE_TITLES,
+} from '../../apps/web/src/router';
+import { ApiError, errorMessage } from '../../apps/web/src/services/api';
 
-const allowedEventIds = SAMPLE_EVENTS.map((event) => event.id);
+const allowedEventIds = ['evt-seed-001', 'evt-seed-002', 'evt-seed-003', 'evt-seed-004'];
 
 function draft(overrides: Partial<FeedbackDraft> = {}): FeedbackDraft {
   return { eventId: 'evt-seed-001', rating: 4, comment: 'Great talks.', ...overrides };
 }
 
-describe('Level 1 sample events', () => {
-  it('provides at least three deterministic fictional seed events', () => {
-    expect(SAMPLE_EVENTS.length).toBeGreaterThanOrEqual(3);
-    const ids = SAMPLE_EVENTS.map((event) => event.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    for (const event of SAMPLE_EVENTS) {
-      expect(event.id).toMatch(/^evt-seed-\d{3}$/);
-      expect(event.title.trim().length).toBeGreaterThan(0);
-      expect(event.description.trim().length).toBeGreaterThan(0);
-    }
-  });
+function event(overrides: Partial<Event> = {}): Event {
+  return {
+    id: 'evt-seed-001',
+    title: 'Community Tech Meetup',
+    description: 'Short talks about the web.',
+    eventDate: '2027-01-15',
+    ...overrides,
+  };
+}
 
-  it('finds events by id and returns undefined for unknown ids', () => {
-    expect(findSampleEvent('evt-seed-001')?.title).toBe('Community Tech Meetup');
-    expect(findSampleEvent('evt-unknown')).toBeUndefined();
-  });
-
+describe('formatting helpers', () => {
   it('formats ISO dates in UTC without timezone drift', () => {
     expect(formatEventDate('2027-01-15')).toBe('January 15, 2027');
     expect(formatEventDate('not-a-date')).toBe('not-a-date');
+    expect(formatEventDate(null)).toBe('Date to be announced');
+    expect(formatEventDate('')).toBe('Date to be announced');
+  });
+
+  it('formats server UTC timestamps with a UTC label', () => {
+    const formatted = formatSubmittedAt('2027-01-15T10:30:00.000Z');
+    expect(formatted).toContain('Jan 15, 2027');
+    expect(formatted.endsWith(' UTC')).toBe(true);
+    expect(formatSubmittedAt('not-a-timestamp')).toBe('not-a-timestamp');
   });
 });
 
-describe('Level 1 events view state', () => {
-  it('returns a list state when events exist', () => {
-    const state = getEventsViewState(SAMPLE_EVENTS);
+describe('events view state', () => {
+  it('returns a list state when stored events exist', () => {
+    const events = [event(), event({ id: 'evt-seed-002', title: 'Campus Web Dev Workshop' })];
+    const state = getEventsViewState(events);
     expect(state.kind).toBe('list');
     if (state.kind === 'list') {
-      expect(state.events).toHaveLength(SAMPLE_EVENTS.length);
+      expect(state.events).toHaveLength(2);
     }
   });
 
@@ -57,40 +65,55 @@ describe('Level 1 events view state', () => {
   });
 });
 
-describe('Level 1 hash router', () => {
+describe('hash router', () => {
   it('maps empty and home hashes to the home route', () => {
     expect(parseRoute('').name).toBe('home');
     expect(parseRoute('#/home').name).toBe('home');
     expect(parseRoute('#/home/').name).toBe('home');
   });
 
-  it('maps events and feedback hashes to their routes', () => {
+  it('maps events, feedback, and review hashes to their routes', () => {
     expect(parseRoute('#/events').name).toBe('events');
     expect(parseRoute('#/feedback').name).toBe('feedback');
-    const route = parseRoute('#/feedback?event=evt-seed-002');
-    expect(route.name).toBe('feedback');
-    expect(route.params.get('event')).toBe('evt-seed-002');
+    expect(parseRoute('#/review').name).toBe('review');
+    const feedbackRoute = parseRoute('#/feedback?event=evt-seed-002');
+    expect(feedbackRoute.name).toBe('feedback');
+    expect(feedbackRoute.params.get('event')).toBe('evt-seed-002');
+    const reviewRoute = parseRoute('#/review?event=evt-seed-003');
+    expect(reviewRoute.name).toBe('review');
+    expect(reviewRoute.params.get('event')).toBe('evt-seed-003');
   });
 
   it('returns not-found for unknown paths', () => {
     expect(parseRoute('#/does-not-exist').name).toBe('not-found');
     expect(parseRoute('#/home/extra').name).toBe('not-found');
+    expect(parseRoute('#/review/extra').name).toBe('not-found');
   });
 
-  it('builds encoded feedback hashes with an optional event id', () => {
+  it('titles the review route', () => {
+    expect(ROUTE_TITLES.review).toBe('Review feedback | Event Feedback Management System');
+  });
+
+  it('builds encoded feedback and review hashes with an optional event id', () => {
     expect(buildFeedbackHash()).toBe('#/feedback');
     expect(buildFeedbackHash('evt-seed-001')).toBe('#/feedback?event=evt-seed-001');
     expect(buildFeedbackHash('a b&c')).toBe('#/feedback?event=a%20b%26c');
     expect(parseRoute(buildFeedbackHash('evt-seed-003')).params.get('event')).toBe('evt-seed-003');
+
+    expect(buildReviewHash()).toBe('#/review');
+    expect(buildReviewHash('evt-seed-002')).toBe('#/review?event=evt-seed-002');
+    expect(buildReviewHash('a b&c')).toBe('#/review?event=a%20b%26c');
+    expect(parseRoute(buildReviewHash('evt-seed-004'))).toMatchObject({ name: 'review' });
   });
 });
 
-describe('Level 1 feedback validation', () => {
+describe('feedback client validation (shared contract)', () => {
   it('exposes ratings 1 to 5 with labels', () => {
     expect(RATING_VALUES).toEqual([1, 2, 3, 4, 5]);
     for (const rating of RATING_VALUES) {
       expect(RATING_LABELS[rating].trim().length).toBeGreaterThan(0);
     }
+    expect(REVIEW_PAGE_SIZE).toBe(10);
   });
 
   it('accepts a valid draft and trims the comment', () => {
@@ -117,13 +140,16 @@ describe('Level 1 feedback validation', () => {
   });
 
   it('rejects missing, whitespace-only, and unknown events', () => {
+    expect(validateFeedbackDraft(draft({ eventId: '' }), allowedEventIds).errors.eventId).toBe(
+      'Select an event.',
+    );
     expect(validateFeedbackDraft(draft({ eventId: '   ' }), allowedEventIds).errors.eventId).toBe(
       'Select an event.',
     );
     expect(
       validateFeedbackDraft(draft({ eventId: 'evt-unknown' }), allowedEventIds).errors.eventId,
-    ).toBe('Select a valid sample event.');
-    expect(validateFeedbackDraft(draft(), []).errors.eventId).toBe('Select a valid sample event.');
+    ).toBe('Select a valid event.');
+    expect(validateFeedbackDraft(draft(), []).errors.eventId).toBe('Select a valid event.');
   });
 
   it('rejects blank and whitespace-only comments', () => {
@@ -155,5 +181,26 @@ describe('Level 1 feedback validation', () => {
     );
     expect(result.value).toBeNull();
     expect(Object.keys(result.errors).sort()).toEqual(['comment', 'eventId', 'rating']);
+  });
+});
+
+describe('API client error helpers', () => {
+  it('exposes typed API errors with status and field errors', () => {
+    const error = new ApiError({
+      code: 'VALIDATION_ERROR',
+      message: 'The request contains invalid feedback fields.',
+      status: 400,
+      fieldErrors: { comment: 'Enter a comment.' },
+      requestId: 'req-1',
+    });
+    expect(error).toBeInstanceOf(Error);
+    expect(error.name).toBe('ApiError');
+    expect(error.code).toBe('VALIDATION_ERROR');
+    expect(error.status).toBe(400);
+    expect(error.fieldErrors.comment).toBe('Enter a comment.');
+    expect(error.requestId).toBe('req-1');
+    expect(errorMessage(error, 'fallback')).toBe('The request contains invalid feedback fields.');
+    expect(errorMessage(new Error('raw'), 'fallback')).toBe('fallback');
+    expect(errorMessage('unknown', 'fallback')).toBe('fallback');
   });
 });
