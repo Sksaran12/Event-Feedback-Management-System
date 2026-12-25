@@ -3,31 +3,48 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Event Feedback Management System - G0 scaffold shell." />
+    <meta
+      name="description"
+      content="Event Feedback Management System — collect attendee feedback for events and review responses."
+    />
     <title>Event Feedback Management System</title>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
     <header class="site-header">
-      <p class="eyebrow">G0 scaffold</p>
-      <h1>Event Feedback Management System</h1>
-      <p class="tagline">
-        A teaching project for collecting and reviewing event feedback. Product pages arrive in
-        Level 1 after the scaffold gate is authorized.
-      </p>
+      <div class="site-header-inner">
+        <a class="brand" href="#/home">
+          <span class="brand-mark" aria-hidden="true">EF</span>
+          <span class="brand-text">Event Feedback</span>
+        </a>
+        <nav class="primary-nav" aria-label="Primary">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="#/home" data-route="home">Home</a></li>
+            <li><a class="nav-link" href="#/events" data-route="events">Events</a></li>
+            <li><a class="nav-link" href="#/feedback" data-route="feedback">Feedback</a></li>
+          </ul>
+        </nav>
+      </div>
     </header>
     <main id="main" tabindex="-1">
-      <section aria-labelledby="status-heading" class="status-panel">
-        <h2 id="status-heading">Application status</h2>
-        <p id="api-status" role="status" aria-live="polite">Checking API connection&hellip;</p>
-        <p id="health-status" role="status" aria-live="polite">Checking API health&hellip;</p>
-      </section>
+      <div id="view"></div>
+      <div
+        id="route-announcer"
+        class="visually-hidden"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      ></div>
       <noscript>
-        <p>JavaScript is required to check the API connection status.</p>
+        <p class="noscript-message">
+          JavaScript is required to view pages and use the feedback form.
+        </p>
       </noscript>
     </main>
     <footer class="site-footer">
-      <p>Event Feedback Management System &middot; Scaffold only</p>
+      <div class="site-footer-inner">
+        <p>Event Feedback Management System · Teaching project · Sample data is fictional</p>
+      </div>
     </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>

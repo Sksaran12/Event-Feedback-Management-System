@@ -1,8 +1,10 @@
 # Test Plan
 
-Status: G0 defines the testing foundation and baseline scaffold smoke checks. Product test cases
-mapped to FR-01–FR-11 are **planned** and must be implemented at their respective levels. A test
-existing in this document is not evidence that it ran.
+Status: G0 defines the testing foundation and baseline scaffold smoke checks. Level 1 adds
+frontend-only unit, browser, responsive, and axe-core tests for FR-01–FR-03 / FR-10 (see §2a and
+`docs/evidence/g1-acceptance.md`). Remaining FR-01–FR-11 product test cases are **planned** and
+must be implemented at their respective levels. A test existing in this document is not evidence
+that it ran; only recorded command results count.
 
 ## 1. Test layers and tooling
 
@@ -36,6 +38,30 @@ coverage per phase; never game coverage with meaningless tests.
 
 These smoke tests prove **only** that the scaffold skeleton runs. They do **not** satisfy FR-01–FR-11
 product acceptance.
+
+## 2a. Level 1 frontend tests (implemented 2026-12-25, browser-only scope)
+
+| Test ID | File | What it proves | FR relation |
+|---|---|---|---|
+| L1-U01 | `tests/unit/web-foundation.test.ts` | ≥3 deterministic sample events with `evt-seed-00x` ids, unique ids, titles/descriptions; lookup by id; UTC date formatting | FR-02 foundation |
+| L1-U02 | `tests/unit/web-foundation.test.ts` | Events view state returns list for sample events and empty state for `[]` | FR-02 foundation (empty state) |
+| L1-U03 | `tests/unit/web-foundation.test.ts` | Hash route parsing (`''`, `#/home`, `#/events`, `#/feedback?event=…`, unknown → not-found) and feedback hash builder encoding | FR-01 foundation |
+| L1-U04 | `tests/unit/web-foundation.test.ts` | Feedback validator: ratings 1–5 labels; accepts valid draft and trims comment; boundary ratings 1 and 5; rejects `null`, 0, 6, 2.5, `NaN`; rejects missing/whitespace/unknown event; rejects blank/whitespace comment; accepts 1,000 trimmed chars, rejects 1,001; reports all invalid fields at once | FR-03, FR-10 foundation |
+| L1-E01 | `tests/e2e/navigation.spec.ts` | Home shows title, purpose, sample-data notice, active Home nav (`aria-current="page"`); titles per route | FR-01 |
+| L1-E02 | `tests/e2e/navigation.spec.ts` | Primary nav switches Events/Feedback/Home; focus moves to page `h1`; route announcer updates; `aria-current` follows page | FR-01, FR-10 |
+| L1-E03 | `tests/e2e/navigation.spec.ts` | Unknown hash route shows accessible not-found page, no active nav item, "Go to Home" recovers | FR-01 |
+| L1-E04 | `tests/e2e/navigation.spec.ts` | Events page shows 4 fictional sample events (`Sample event` badge, `<time datetime>`, titles) and "Give feedback" links; selecting one preselects the event on the feedback page | FR-02 |
+| L1-E05 | `tests/e2e/feedback.spec.ts` | Empty submit shows focused error summary with 3 links + inline errors + `aria-invalid`; summary links focus the matching field without changing route; no preview | FR-03, FR-10 |
+| L1-E06 | `tests/e2e/feedback.spec.ts` | Whitespace-only comment rejected with one error; overlong (1,001) comment rejected and counter shows `1,001 / 1,000`; exactly 1,000 trimmed chars accepted; entries retained | FR-03 |
+| L1-E07 | `tests/e2e/feedback.spec.ts` | Valid submit (via Events → "Give feedback") shows focused "Preview only — your feedback was not sent or saved" with trimmed comment/rating/event; zero non-GET network requests | FR-03, FR-10 (honest non-persistence) |
+| L1-E08 | `tests/e2e/feedback.spec.ts` | Editing hides stale preview; "Clear form" resets fields, counter, messages, focus | FR-03 |
+| L1-E09 | `tests/e2e/feedback.spec.ts` | No horizontal overflow at 320/768/1280px on Home, Events, Feedback; error and preview states fit at 320px | FR-10 (responsive) |
+| L1-A01 | `tests/accessibility/pages.spec.ts` | Zero automated axe violations on Home (after API status resolves), Events, Feedback initial/error/preview, and Not-found | FR-10 (automated only) |
+
+Scope limits (honest): these tests cover a browser-only L1 form using synthetic data. No backend
+submission, persistence, error-from-server, or review-list behavior exists yet, so FR-04–FR-09 and
+FR-11 are not tested here. Automated axe checks do not replace the manual accessibility review
+scheduled for L5.
 
 ## 3. Planned product test cases mapped to requirements
 

@@ -2,16 +2,19 @@
 
 Planning units are **focused work sessions** (estimates, not calendar deadlines). Each level
 depends on acceptance of the previous gate. No dates are committed. Status values:
-`DONE` (gate accepted), `SCAFFOLDED` (structure exists, gate not accepted), `PENDING` (not
-started), `BLOCKED`.
+`DONE` (gate accepted), `SCAFFOLDED` (structure exists, gate not accepted), `IMPLEMENTED` (built
+with automated checks recorded; gate review/acceptance pending), `PENDING` (not started),
+`BLOCKED`.
 
-Current phase: **G0 scaffold complete and ready for owner review. Levels 1–5 are NOT authorized.**
+Current phase: **G0 scaffold complete (evidence in `docs/SCAFFOLD_VALIDATION.md`); Level 1 / G1
+frontend pages implemented and awaiting gate review. Owner authorized Level 1 only; Levels 2–5 are
+NOT authorized.**
 
 | Gate | Milestone | Estimate | Status |
 |---|---|---|---|
 | G0 | Repository bootstrap | 1–2 sessions | SCAFFOLDED — evidence in `docs/SCAFFOLD_VALIDATION.md`; awaiting owner review |
-| G1 / L1 | Frontend pages | 1–2 sessions | PENDING — requires owner authorization |
-| G2 / L2 | Backend setup | 1–2 sessions | PENDING |
+| G1 / L1 | Frontend pages | 1–2 sessions | IMPLEMENTED — automated checks in `docs/evidence/g1-acceptance.md`; G1 gate review pending |
+| G2 / L2 | Backend setup | 1–2 sessions | PENDING — requires owner authorization after G1 |
 | G3 / L3 | Database basics | 1–2 sessions | PENDING |
 | G4 / L4 | Frontend/backend integration | 1–2 sessions | PENDING |
 | G5 / L5 | Final touch and review | 1–2 sessions | PENDING |
@@ -29,7 +32,7 @@ Current phase: **G0 scaffold complete and ready for owner review. Levels 1–5 a
 | G0-T06 | Reference register and docs | Product & Architecture Lead | T01 | DONE | `docs/*`, `references/*` |
 | G0-T07 | Owner acceptance of G0 handoff and authorization for L1 | Project Owner | T01–T06 | BLOCKED (owner action) | Pending owner response |
 
-## L1 / G1 — Frontend pages (PENDING — not authorized)
+## L1 / G1 — Frontend pages (IMPLEMENTED 2026-12-25 — gate review pending)
 
 Deliverables: Home page with title/description; Home–Events–Feedback navigation with accessible
 active state; Events page with sample seeded event cards and feedback action; Feedback page with
@@ -38,14 +41,16 @@ states; responsive layout at 320px/tablet/desktop.
 
 | Task ID | Description | Owner role | Depends on | Estimate | Status | Acceptance evidence |
 |---|---|---|---|---|---|---|
-| L1-T01 | Requirements → UI flow, page structure, state matrix | UI/UX & Accessibility Engineer | G0 accepted | 0.25 | PENDING | Design notes in docs/handoff |
-| L1-T02 | Semantic shell, navigation, active page indication | Frontend & Integration Engineer | L1-T01 | 0.5 | PENDING | axe + keyboard checks; FR-01 |
-| L1-T03 | Events list from synthetic sample data + empty/error states | Frontend & Integration Engineer | L1-T02 | 0.5 | PENDING | Browser tests; FR-02 |
-| L1-T04 | Feedback form: labels, constraints, client validation, states | Frontend & Integration Engineer | L1-T01, L1-T02 | 0.75 | PENDING | Unit + browser + a11y checks; FR-03, FR-10 |
-| G1 | Gate review (design, responsive, keyboard, FR-01–FR-03 UI criteria) | UI/UX & Accessibility Engineer + QA | L1-T01–T04 | 0.25 | PENDING | Recorded gate evidence |
+| L1-T01 | Requirements → UI flow, page structure, state matrix | UI/UX & Accessibility Engineer | G0 accepted | 0.25 | IMPLEMENTED | Semantic shell + page/state structure in `apps/web`; UI/UX guidance applied (error summary, inline errors, Swiss/minimal palette) |
+| L1-T02 | Semantic shell, navigation, active page indication | Frontend & Integration Engineer | L1-T01 | 0.5 | IMPLEMENTED | `tests/e2e/navigation.spec.ts`, `tests/accessibility/pages.spec.ts`; FR-01 |
+| L1-T03 | Events list from synthetic sample data + empty/error states | Frontend & Integration Engineer | L1-T02 | 0.5 | IMPLEMENTED | `apps/web/src/pages/events-page.ts`, `tests/unit/web-foundation.test.ts`, `tests/e2e/navigation.spec.ts`; FR-02 |
+| L1-T04 | Feedback form: labels, constraints, client validation, states | Frontend & Integration Engineer | L1-T01, L1-T02 | 0.75 | IMPLEMENTED | `apps/web/src/pages/feedback-page.ts`, `apps/web/src/features/feedback/validation.ts`, `tests/unit/web-foundation.test.ts`, `tests/e2e/feedback.spec.ts`, `tests/accessibility/pages.spec.ts`; FR-03, FR-10 |
+| G1 | Gate review (design, responsive, keyboard, FR-01–FR-03 UI criteria) | UI/UX & Accessibility Engineer + QA | L1-T01–T04 | 0.25 | IMPLEMENTED — gate acceptance pending | Automated checks recorded in `docs/evidence/g1-acceptance.md`; manual keyboard/contrast/zoom review not yet performed (planned L5) |
 
 Interim data at L1 is synthetic UI sample data only and must be marked nonpersistent; no fake API
-success.
+success. At L1 the events/feedback actions are browser-only and the submit button is labelled
+"Check my feedback" with a "Preview only — not sent or saved" result; there is no empty/error UI
+state for a missing API yet because no events API exists before L2.
 
 ## L2 / G2 — Backend setup (PENDING)
 

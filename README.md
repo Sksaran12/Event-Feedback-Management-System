@@ -4,10 +4,11 @@ A teaching-oriented full-stack web application for collecting attendee feedback 
 reviewing submitted feedback. Built with Vite + vanilla TypeScript (web), Express + TypeScript
 (API), shared Zod contracts, and (from Level 3) SQLite persistence.
 
-> **Status: G0 scaffold only (2026-12-25).** The repository contains governance, tooling, a
-> minimal runnable web/API smoke skeleton, and baseline tests. Product features (Levels 1–5) are
-> **not implemented yet** and await owner authorization. See `docs/ROADMAP.md` and
-> `docs/SCAFFOLD_VALIDATION.md`.
+> **Status: Level 1 frontend pages implemented (2026-12-25), pending G1 gate review.** The
+> repository builds on the accepted G0 scaffold with Home, Events, and Feedback pages using
+> synthetic sample data and browser-only validation. **Levels 2–5 are not implemented yet**:
+> nothing is sent to the API or saved to a database, and there is no review page yet. See
+> `docs/ROADMAP.md`, `docs/evidence/g1-acceptance.md`, and `docs/SCAFFOLD_VALIDATION.md`.
 
 ## Requirements
 
@@ -28,6 +29,13 @@ Open `http://localhost:5173` once the API logs `api_started` (on a slow first st
 `concurrently` the API can take 10–20 seconds; a Vite 502 on `/api/*` before then is expected).
 The Vite dev server proxies `/api` to `http://127.0.0.1:3001` (configurable via
 `API_PROXY_TARGET`). No wildcard CORS is used.
+
+Level 1 pages (hash routes, no server rewrite needed):
+
+- `http://localhost:5173/#/home` — Home with project title, purpose, and steps
+- `http://localhost:5173/#/events` — fictional sample events with “Give feedback” links
+- `http://localhost:5173/#/feedback` — accessible feedback form (browser-only validation and an
+  honest non-persistent preview; nothing is sent or saved yet)
 
 Production-like local run (single service, same origin):
 
@@ -73,18 +81,36 @@ loaded by the API without overriding variables already set in the environment.
 
 No real credentials belong in this repository.
 
-## What exists at G0
+## What exists now (Level 1)
 
-- `GET /api` — welcome JSON payload validated against the shared contract.
-- `GET /api/health` — `{ "status": "ok" }` readiness for the skeleton process.
-- JSON 404 envelope for unknown `/api` routes, `INVALID_JSON` (400) and `PAYLOAD_TOO_LARGE` (413)
-  handling for a 16kb JSON body limit, `X-Request-Id` response header, no `X-Powered-By`.
-- Minimal accessible shell page that displays live API connection/health status.
-- Baseline unit, integration, browser, and axe-core smoke checks.
+- **Pages (hash-routed SPA in `apps/web`):**
+  - Home (`#/home`): title, purpose, “How it works” steps, API status panel, active navigation.
+  - Events (`#/events`): four fictional sample events (`evt-seed-001` … `evt-seed-004`) with
+    dates, descriptions, a “Sample event” badge and per-event “Give feedback” links; empty state
+    branch covered by unit tests.
+  - Feedback (`#/feedback`, optional `?event=evt-seed-002` preselects the event): accessible form
+    with event select, 1–5 rating radios, trimmed comment (1–1,000 characters, live counter),
+    focus-managed error summary, inline field errors, and a clearly labelled
+    **“Preview only — your feedback was not sent or saved”** state. No network request is made on
+    submit; saving and server validation arrive at Levels 2–4.
+  - Page-not-found view for unknown hash routes; accessible navigation with `aria-current`,
+    route-change focus/announcement, skip link, and responsive layout at 320px/tablet/desktop.
+- **Frontend-only validation:** `apps/web/src/features/feedback/validation.ts` (interim; shared
+  server-authoritative Zod contracts are added at Level 2).
+- **Sample data:** `apps/web/src/data/sample-events.ts` (synthetic, deterministic, not stored).
+- **Existing G0 backend skeleton (unchanged at Level 1):**
+  - `GET /api` — welcome JSON payload validated against the shared contract.
+  - `GET /api/health` — `{ "status": "ok" }` readiness for the skeleton process.
+  - JSON 404 envelope for unknown `/api` routes, `INVALID_JSON` (400) and `PAYLOAD_TOO_LARGE` (413)
+    handling for a 16kb JSON body limit, `X-Request-Id` response header, no `X-Powered-By`.
 
-**Not present yet:** product pages/navigation (L1), events and feedback API routes (L2), database,
-migrations, seeds (L3), real form integration (L4), final styling/security/accessibility review
-(L5), deployment (G6).
+**Not present yet:** product API routes and server validation (L2), SQLite database, migrations,
+seeds, `db:migrate` / `db:seed` (L3), real form submission and feedback review page/section (L2–L4),
+final styling/security/accessibility review (L5), deployment (G6). `npm run validate:release`
+fails closed until G5/G6 evidence exists.
+
+Frontend and backend stay separate: Level 1 changes live under `apps/web`, tests, and docs; the
+Express API and contracts are untouched except for the existing welcome/health endpoints.
 
 ## Data and migrations
 
@@ -107,6 +133,8 @@ Never commit database files or real feedback. Development/test data must be synt
 - [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) — assets, threats, mitigations
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — proposed deployment, rollback, recovery
 - [docs/SCAFFOLD_VALIDATION.md](docs/SCAFFOLD_VALIDATION.md) — actual G0 validation evidence
+- [docs/evidence/g1-acceptance.md](docs/evidence/g1-acceptance.md) — actual G1 checks and criteria
+  evidence (frontend pages)
 - [references/](references/README.md) — official source register and verification log
 - `Ponytail.rtk`, `standards.config`, `Test.lint` — project-defined JSON policy manifests
 

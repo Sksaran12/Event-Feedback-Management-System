@@ -33,6 +33,10 @@ Runs `build:contracts`, then concurrently:
 - Web: Vite dev server on `http://localhost:5173`; `/api` requests are proxied to
   `API_PROXY_TARGET` (default `http://127.0.0.1:3001`). No wildcard CORS is enabled.
 
+Level 1 web pages (hash routes, sample data only): `http://localhost:5173/#/home`,
+`http://localhost:5173/#/events`, `http://localhost:5173/#/feedback`. Nothing typed into the
+feedback form is sent or saved at Level 1.
+
 Individual processes: `npm run dev:api`, `npm run dev:web`.
 
 ### Environment variables (`.env.example`)
@@ -64,10 +68,10 @@ npm run format:check     # prettier --check .
 npm run format           # write formatting
 npm run lint             # eslint .
 npm run typecheck        # builds contracts, runs tsc --noEmit in all workspaces
-npm run test:unit        # vitest run tests/unit (contracts schemas at G0)
+npm run test:unit        # vitest run tests/unit (contracts + Level 1 web foundation)
 npm run test:integration # vitest run tests/integration (supertest API smoke)
-npm run test:e2e         # playwright test tests/e2e (needs `npx playwright install chromium`)
-npm run test:a11y        # playwright test tests/accessibility (axe-core scan)
+npm run test:e2e         # playwright test tests/e2e (needs `npm run build` first; see §4)
+npm run test:a11y        # playwright test tests/accessibility (axe-core scans)
 npm run security:audit   # npm audit --audit-level=high
 npm run security:secrets # baseline secret scan over Git-visible files
 npm run validate:scaffold

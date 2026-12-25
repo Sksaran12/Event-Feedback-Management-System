@@ -1,6 +1,7 @@
 # Architecture
 
-Status: G0 scaffold baseline. Product features below are **planned** unless marked implemented.
+Status: G0 scaffold baseline plus Level 1 frontend pages (implemented 2026-12-25, awaiting G1 gate
+review). Backend/database items below are **planned** unless marked implemented.
 
 ## 1. System context
 
@@ -27,7 +28,7 @@ API (authoritative server-side validation) and the web client (response validati
 
 | Path | Responsibility | G0 state |
 |---|---|---|
-| `apps/web` | Vite 8 + vanilla TypeScript + semantic HTML/CSS. Pages, components, API client, styles. | Shell page + API client for welcome/health implemented. |
+| `apps/web` | Vite 8 + vanilla TypeScript + semantic HTML/CSS. Pages, components, API client, styles. | L1: hash-routed pages (Home, Events, Feedback, Not found), sample events data, client-only feedback validation, API client for welcome/health status. |
 | `apps/api` | Express 5 + TypeScript API, env validation, middleware, routes, future services/repositories/db. | Welcome `GET /api`, readiness `GET /api/health`, 404 JSON envelope, error handler, request id, 16kb JSON limit, graceful shutdown implemented. |
 | `packages/contracts` | Shared Zod schemas/types (`@event-feedback/contracts`). | Welcome/health/error contracts implemented; product schemas planned L2/L4. |
 | `database` | Versioned SQL migrations and deterministic seeds. | Reserved empty folders (`.gitkeep`); no DB at G0. |
@@ -59,7 +60,8 @@ timestamp; only after a successful server response does the UI show confirmation
 - Routes/middleware handle HTTP only; business rules live in services; SQL lives in repositories.
 - Browser UI never accesses database internals; it only calls the documented HTTP API.
 - Validation is authoritative on the server using shared Zod schemas; client-side validation is a
-  UX convenience only.
+  UX convenience only. L1 has an interim browser-only validator (`apps/web/src/features/feedback/validation.ts`)
+  because the submission endpoint does not exist until L2/L4; it is not a security boundary.
 - Errors use one envelope: `{ "error": { "code", "message", "requestId"?, "fieldErrors"? } }`.
 - No wildcard CORS: development uses the Vite proxy; production uses same-origin.
 - Environment configuration is validated at API startup (`apps/api/src/config/env.ts`).

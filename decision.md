@@ -171,6 +171,16 @@ Last updated: 2026-12-25
 
 ---
 
+## Decision & authorization log (non-ADR)
+
+- **2026-12-25 — Owner authorized Level 1 frontend pages only.** Scope: Home, Events, Feedback pages
+  in `apps/web` with synthetic browser-only sample data and client-side validation, keeping the
+  frontend and backend separated. This is a work authorization, not acceptance of ADR-001–007.
+  Outcome: Level 1 pages, tests, and `docs/evidence/g1-acceptance.md`; backend (`apps/api`,
+  `packages/contracts`) unchanged. Awaiting G1 gate review and authorization for Level 2.
+
+---
+
 ## Integration cycle (each feature cycle)
 
 1. Define requirement ID and contract (update `packages/contracts`, `docs/API.md`).

@@ -10,6 +10,11 @@ Status legend: **Implemented (G0)** = exists in the scaffold skeleton and is cov
 tests. **Planned (L2–L4)** = specified here; must not be treated as existing until implemented and
 tested at the named gate.
 
+**Level 1 note (2026-12-25):** No API changes were made at Level 1. The frontend uses hash routes
+(`#/home`, `#/events`, `#/feedback`) and client-only synthetic sample data; it calls only the
+existing `GET /api` and `GET /api/health` endpoints for the Home status panel. `GET /api/events`,
+`POST /api/feedback`, and `GET /api/feedback` below remain planned.
+
 ## Error envelope (implemented)
 
 ```json
