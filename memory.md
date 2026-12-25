@@ -47,6 +47,9 @@
 - Validation tooling: `scripts/validate-scaffold.mjs`, `scripts/release-check.mjs`,
   `scripts/secret-scan.mjs`.
 - Actual command results are recorded in `docs/SCAFFOLD_VALIDATION.md`.
+- Local Git commit `3cd536e` on branch `main` ("chore: bootstrap G0 scaffold for Event Feedback
+  Management System", 71 tracked files, no remote, nothing pushed). Run `npm ci` after checkout;
+  `node_modules/`, `dist/`, `.env`, `*.sqlite`, Playwright reports are Git-ignored.
 
 ## Known conventions and constraints
 
