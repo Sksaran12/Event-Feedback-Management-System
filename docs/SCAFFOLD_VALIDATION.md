@@ -69,9 +69,9 @@ Command: `npm run validate:scaffold` (`node scripts/validate-scaffold.mjs`)
 | Command | Result | Notes |
 |---|---|---|
 | `npm run format:check` | PASS exit 0 | "All matched files use Prettier code style!" (`*.md` and lockfile are intentionally ignored by `.prettierignore`) |
-| `npm run lint` | PASS exit 0 | Initial run failed with 3 `no-useless-assignment` errors in helper scripts and 1 `@typescript-eslint/no-namespace` error in `apps/api/src/middleware/api-error.ts`; fixed (removed unused initial assignments; replaced Express namespace with module augmentation in `apps/api/src/types/express.d.ts`) and reran clean |
+| `npm run lint` | PASS exit 0 | Initial run failed with 3 `no-useless-assignment` errors in helper scripts and 1 `@typescript-eslint/no-namespace` error in `backend/api/src/middleware/api-error.ts`; fixed (removed unused initial assignments; replaced Express namespace with module augmentation in `backend/api/src/types/express.d.ts`) and reran clean |
 | `npm run typecheck` | PASS exit 0 | Contracts build + `tsc --noEmit` for contracts, API, web with strict config |
-| `npm run build` | PASS exit 0 | Contracts `tsc`, API `tsc` → `apps/api/dist`, web `vite build` → `apps/web/dist` (index.html, CSS, JS, sourcemap) |
+| `npm run build` | PASS exit 0 | Contracts `tsc`, API `tsc` → `backend/api/dist`, web `vite build` → `frontend/dist` (index.html, CSS, JS, sourcemap) |
 
 ### G0-05 — Minimal frontend/backend smoke checks
 
@@ -80,7 +80,7 @@ Command: `npm run validate:scaffold` (`node scripts/validate-scaffold.mjs`)
 | `npm run test:unit` | PASS exit 0 | Vitest 5.1.2: 1 test file, 5/5 tests passed (contract schema valid/invalid cases) |
 | `npm run test:integration` | PASS exit 0 | Vitest + Supertest: 1 test file, 5/5 tests passed: GET /api 200, GET /api/health 200, unknown route 404 canonical envelope, malformed JSON 400, >16kb body 413 |
 | `npx playwright install chromium` | PASS | Chrome Headless Shell 161.0.8219.4 downloaded to `C:\Users\manda\AppData\Local\ms-playwright\chromium_headless_shell-1260` |
-| `npm run test:e2e` | PASS exit 0 | Playwright 1.66.1 started built server (`node apps/api/dist/server.js`), 2/2 passed: shell loads + API connected/health ready; skip link focuses main content |
+| `npm run test:e2e` | PASS exit 0 | Playwright 1.66.1 started built server (`node backend/api/dist/server.js`), 2/2 passed: shell loads + API connected/health ready; skip link focuses main content |
 | `npm run test:a11y` | PASS exit 0 | Playwright + axe-core 4.14.1: 1/1 passed, zero automatically detectable violations on shell page |
 
 Scope note: these smoke checks cover only the G0 shell, `/api`, and `/api/health`. No events,
@@ -95,9 +95,9 @@ with `Invoke-WebRequest`:
   `GET http://localhost:5173/api/health` → HTTP 200 `{"status":"ok"}` (Vite proxy works);
   `GET http://127.0.0.1:3001/api` → HTTP 200 welcome payload. Processes were terminated after
   probing.
-- Direct API check `npx tsx src/server.ts` in `apps/api`: HTTP 200 on `/api/health`.
+- Direct API check `npx tsx src/server.ts` in `backend/api`: HTTP 200 on `/api/health`.
 
-**Production-like smoke** — exercised by Playwright's `webServer` (`node apps/api/dist/server.js`)
+**Production-like smoke** — exercised by Playwright's `webServer` (`node backend/api/dist/server.js`)
 serving both API and built web assets at `http://127.0.0.1:3001` (see e2e above).
 
 ### G0-06 — Docs, sources, Git hygiene, secret review
@@ -112,7 +112,7 @@ serving both API and built web assets at `http://127.0.0.1:3001` (see e2e above)
 - `git check-ignore -v` probes:
   - `.env` → ignored by `.gitignore:9`
   - `node_modules/` → ignored by `.gitignore:2`
-  - `apps/web/dist/index.html` → ignored by `.gitignore:5`
+  - `frontend/dist/index.html` → ignored by `.gitignore:5`
   - `local.sqlite` → ignored by `.gitignore:14`
   - `playwright-report/index.html` → ignored by `.gitignore:24`
   - `test-results/.last-run.json` → ignored by `.gitignore:25`

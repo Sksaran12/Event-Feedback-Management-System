@@ -48,25 +48,25 @@ const requiredFiles = [
   'tsconfig.base.json',
   'eslint.config.js',
   'prettier.config.js',
-  'apps/web/package.json',
-  'apps/web/tsconfig.json',
-  'apps/web/vite.config.ts',
-  'apps/web/index.html',
-  'apps/web/src/main.ts',
-  'apps/web/src/services/api.ts',
-  'apps/web/src/styles/main.css',
-  'apps/api/package.json',
-  'apps/api/tsconfig.json',
-  'apps/api/src/app.ts',
-  'apps/api/src/server.ts',
-  'apps/api/src/config/env.ts',
-  'apps/api/src/routes/system.ts',
-  'apps/api/src/middleware/request-id.ts',
-  'apps/api/src/middleware/error-handler.ts',
-  'apps/api/src/middleware/api-error.ts',
-  'packages/contracts/package.json',
-  'packages/contracts/tsconfig.json',
-  'packages/contracts/src/index.ts',
+  'frontend/package.json',
+  'frontend/tsconfig.json',
+  'frontend/vite.config.ts',
+  'frontend/index.html',
+  'frontend/src/main.ts',
+  'frontend/src/services/api.ts',
+  'frontend/src/styles/main.css',
+  'backend/api/package.json',
+  'backend/api/tsconfig.json',
+  'backend/api/src/app.ts',
+  'backend/api/src/server.ts',
+  'backend/api/src/config/env.ts',
+  'backend/api/src/routes/system.ts',
+  'backend/api/src/middleware/request-id.ts',
+  'backend/api/src/middleware/error-handler.ts',
+  'backend/api/src/middleware/api-error.ts',
+  'backend/contracts/package.json',
+  'backend/contracts/tsconfig.json',
+  'backend/contracts/src/index.ts',
   'scripts/validate-scaffold.mjs',
   'scripts/release-check.mjs',
   'scripts/secret-scan.mjs',
@@ -92,19 +92,19 @@ const requiredFiles = [
 ];
 
 const requiredDirs = [
-  'apps/web/src/pages',
-  'apps/web/src/components',
-  'apps/web/src/services',
-  'apps/web/src/styles',
-  'apps/api/src/config',
-  'apps/api/src/routes',
-  'apps/api/src/middleware',
-  'apps/api/src/services',
-  'apps/api/src/repositories',
-  'apps/api/src/db',
-  'packages/contracts/src',
-  'database/migrations',
-  'database/seeds',
+  'frontend/src/pages',
+  'frontend/src/components',
+  'frontend/src/services',
+  'frontend/src/styles',
+  'backend/api/src/config',
+  'backend/api/src/routes',
+  'backend/api/src/middleware',
+  'backend/api/src/services',
+  'backend/api/src/repositories',
+  'backend/api/src/db',
+  'backend/contracts/src',
+  'backend/database/migrations',
+  'backend/database/seeds',
   'tests/unit',
   'tests/integration',
   'tests/e2e',
@@ -254,9 +254,10 @@ for (const script of requiredScripts) {
 check(
   'WORKSPACES',
   Array.isArray(rootPkg.workspaces) &&
-    rootPkg.workspaces.includes('packages/*') &&
-    rootPkg.workspaces.includes('apps/*'),
-  'packages/* and apps/* configured',
+    rootPkg.workspaces.includes('frontend') &&
+    rootPkg.workspaces.includes('backend/api') &&
+    rootPkg.workspaces.includes('backend/contracts'),
+  'frontend, backend/api and backend/contracts configured',
   'workspaces missing',
 );
 check(
@@ -272,9 +273,9 @@ check(
   'engines.node missing',
 );
 
-const contractsPkg = readJson('packages/contracts/package.json');
-const apiPkg = readJson('apps/api/package.json');
-const webPkg = readJson('apps/web/package.json');
+const contractsPkg = readJson('backend/contracts/package.json');
+const apiPkg = readJson('backend/api/package.json');
+const webPkg = readJson('frontend/package.json');
 check(
   'LINK api->contracts',
   Boolean(apiPkg.dependencies?.[contractsPkg.name]),

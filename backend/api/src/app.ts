@@ -46,7 +46,7 @@ export function createApp(options: AppOptions): Express {
   app.use('/api/feedback', createFeedbackRouter({ db: options.db, nodeEnv, rateLimit }));
 
   // In production-like start, serve the built frontend from the same origin.
-  const webDist = fileURLToPath(new URL('../../web/dist', import.meta.url));
+  const webDist = fileURLToPath(new URL('../../../frontend/dist', import.meta.url));
   if (existsSync(webDist)) {
     app.use(express.static(webDist));
   }

@@ -1,6 +1,6 @@
 # Event Image Credits
 
-`apps/web/public/images/events/*.webp` are locally vendored, resized (1200×675, WebP, quality 78)
+`frontend/public/images/events/*.webp` are locally vendored, resized (1200×675, WebP, quality 78)
 copies of photos published on Unsplash. They are bundled with the app; no runtime hotlinks or
 external image requests are used. Unsplash photos are used under the
 [Unsplash License](https://unsplash.com/license) (free to use; attribution not required but

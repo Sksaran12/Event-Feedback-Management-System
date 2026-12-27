@@ -3,7 +3,7 @@ import { isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
-/** Repository root, derived from `apps/api/src/config` (works from src and dist). */
+/** Repository root, derived from `backend/api/src/config` (works from src and dist). */
 const REPOSITORY_ROOT = resolve(fileURLToPath(new URL('../../../../', import.meta.url)));
 
 /** Default local SQLite file (inside the Git-ignored `data/` directory). */

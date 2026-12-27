@@ -16,16 +16,16 @@ only recorded command results count.
 | Accessibility | Playwright + axe-core 4.14 | `tests/accessibility` | `npm run test:a11y` | G0 smoke; expanded L1–L5 |
 | Static checks | Prettier, ESLint 10, tsc strict | repo | `format:check`, `lint`, `typecheck` | G0+ |
 | Build/smoke | tsc, Vite 8, node | `apps/*` | `build`, `start`, production-like smoke | G0+ |
-| Database tooling | tsx CLIs + temp SQLite | `database/*` | `db:migrate`, `db:seed` | L3+ |
+| Database tooling | tsx CLIs + temp SQLite | `backend/database/*` | `db:migrate`, `db:seed` | L3+ |
 | Security | npm audit, baseline secret scan | `scripts/secret-scan.mjs` | `security:audit`, `security:secrets` | G0+ |
 | Coverage | Vitest v8 coverage (`@vitest/coverage-v8` 5.1.2) | `vitest.config.ts` | `npm run test:coverage` | G5/G6 prep |
 | Manual | Self-review + checklists | `docs/evidence/*` | recorded at G5 | L5/G5 |
 
 Coverage target: ≥80% line coverage for core validators/services. Instrumented with
 `@vitest/coverage-v8` and enforced by thresholds (`lines`, `statements`, `functions` ≥80%) on
-`packages/contracts/src`, `apps/api/src/{config,db,middleware,repositories,services}`, and
-`apps/web/src/features`. Browser DOM/fetch modules (`apps/web/src/lib/dom.ts`,
-`apps/web/src/services/api.ts`, pages, components) are exercised by Playwright e2e/a11y rather than
+`backend/contracts/src`, `backend/api/src/{config,db,middleware,repositories,services}`, and
+`frontend/src/features`. Browser DOM/fetch modules (`frontend/src/lib/dom.ts`,
+`frontend/src/services/api.ts`, pages, components) are exercised by Playwright e2e/a11y rather than
 Vitest. Measured result: **91.98% lines, 92.08% statements, 93.93% functions** (see
 `docs/evidence/g5-acceptance-report.md`).
 

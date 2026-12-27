@@ -2,7 +2,7 @@
 
 **Project:** Event Feedback Management System
 **Date:** 2026-12-25
-**Verdict:** Local production-like smoke run **PASSED** against `node apps/api/dist/server.js` on
+**Verdict:** Local production-like smoke run **PASSED** against `node backend/api/dist/server.js` on
 `127.0.0.1:3101` with a temporary SQLite database outside the repository. **No staging or
 production environment exists; the staging smoke test required for G6 was NOT performed**, and
 `docs/evidence/g6-owner-authorization.md` is intentionally absent. G6 remains BLOCKED on owner
@@ -10,9 +10,9 @@ decisions ADR-005 and ADR-007 and explicit authorization.
 
 ## 1. Method
 
-- `npm run build` produced `apps/api/dist` and `apps/web/dist`.
+- `npm run build` produced `backend/api/dist` and `frontend/dist`.
 - A fresh temp directory (`%TEMP%/efms-smoke`) held the SQLite file and logs. Server started with
-  `node apps/api/dist/server.js`, env: `DATABASE_PATH=<temp>/smoke.sqlite`, `API_HOST=127.0.0.1`,
+  `node backend/api/dist/server.js`, env: `DATABASE_PATH=<temp>/smoke.sqlite`, `API_HOST=127.0.0.1`,
   `API_PORT=3101`, first `NODE_ENV=production`, later restarted with `NODE_ENV=development` on the
   same database file.
 - Requests issued with `curl.exe`; server stopped forcefully between runs and checked that port

@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
-const contractsEntry = fileURLToPath(new URL('./packages/contracts/src/index.ts', import.meta.url));
+const contractsEntry = fileURLToPath(new URL('./backend/contracts/src/index.ts', import.meta.url));
 
 export default defineConfig({
   resolve: {
@@ -21,15 +21,15 @@ export default defineConfig({
       // Core validators, services, middleware, persistence, and environment config.
       // Browser DOM/fetch modules are exercised by the Playwright e2e suite instead.
       include: [
-        'packages/contracts/src/**/*.ts',
-        'apps/api/src/config/**/*.ts',
-        'apps/api/src/db/database.ts',
-        'apps/api/src/db/migrations.ts',
-        'apps/api/src/db/seeds.ts',
-        'apps/api/src/middleware/**/*.ts',
-        'apps/api/src/repositories/**/*.ts',
-        'apps/api/src/services/**/*.ts',
-        'apps/web/src/features/**/*.ts',
+        'backend/contracts/src/**/*.ts',
+        'backend/api/src/config/**/*.ts',
+        'backend/api/src/db/database.ts',
+        'backend/api/src/db/migrations.ts',
+        'backend/api/src/db/seeds.ts',
+        'backend/api/src/middleware/**/*.ts',
+        'backend/api/src/repositories/**/*.ts',
+        'backend/api/src/services/**/*.ts',
+        'frontend/src/features/**/*.ts',
       ],
       thresholds: {
         lines: 80,

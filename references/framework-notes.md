@@ -47,9 +47,9 @@ All versions below were resolved locally by npm on 2026-12-25 and recorded in `p
   `.js` extensions (e.g. `./routes/system.js`).
 - **Shared contracts build order:** `@event-feedback/contracts` must be built before API/web
   typecheck, tests, or builds. Root scripts run `npm run build:contracts` first.
-- **Vite dev proxy:** `apps/web/vite.config.ts` reads repository-root `.env` via `loadEnv` and
+- **Vite dev proxy:** `frontend/vite.config.ts` reads repository-root `.env` via `loadEnv` and
   proxies `/api` to `API_PROXY_TARGET` (default `http://127.0.0.1:3001`). No CORS wildcard.
-- **Production-like serving:** `apps/api/dist/server.js` serves `apps/web/dist` statically when it
+- **Production-like serving:** `backend/api/dist/server.js` serves `frontend/dist` statically when it
   exists, so the single deployable process serves both UI and API on the same origin.
 - **API middleware order:** request id → JSON parser (16kb limit) → `/api` router → static web
   assets → `/api` 404 handler → central error handler. `x-powered-by` is disabled.
@@ -62,7 +62,7 @@ All versions below were resolved locally by npm on 2026-12-25 and recorded in `p
 - **Playwright:** browser binaries are not npm packages; run `npx playwright install chromium`
   once. `playwright.config.ts` starts `tests/support/e2e-server.mjs`, which deletes stale temp
   SQLite/WAL/SHM files under the OS temp directory (`event-feedback-e2e`) and boots
-  `apps/api/dist/server.js` with `NODE_ENV=test` on port 3001 (`workers: 1`, `fullyParallel:
+  `backend/api/dist/server.js` with `NODE_ENV=test` on port 3001 (`workers: 1`, `fullyParallel:
   false`, `FEEDBACK_RATE_LIMIT_MAX=1000`). Run `npm run build` before browser suites after web
   changes.
 - **SQLite (implemented, L3):** `better-sqlite3@^13.2.0` verified with Node 22.23.2
@@ -71,19 +71,19 @@ All versions below were resolved locally by npm on 2026-12-25 and recorded in `p
   (Git-ignored), `:memory:` for some tests, temp files for integration/Playwright runs.
 - **API middleware order (current):** request id → JSON parser (16kb limit) → `/api` system,
   `/api/events`, `/api/feedback` routers (feedback POST throttle in front of validation/write) →
-  static web assets from `apps/web/dist` when present → `/api` 404 handler → central error handler.
+  static web assets from `frontend/dist` when present → `/api` 404 handler → central error handler.
   `x-powered-by` is disabled. `GET /api/feedback` returns 403 when `NODE_ENV=production`.
-- **Frontend design system (2026-12-25 redesign):** `apps/web/src/styles/main.css` is a small
+- **Frontend design system (2026-12-25 redesign):** `frontend/src/styles/main.css` is a small
   `@import` entry point for `tokens.css` (tokens, shell, nav, buttons, state/empty panels, footer),
   `home.css`, `events.css`, `feedback.css`, `review.css`, and `motion.css`. Inter Variable is
-  imported at the top of `apps/web/src/main.ts` so Vite fingerprints and bundles the `woff2`
-  files. Icons use `lucide`'s `createElement` in `apps/web/src/components/icons.ts` (rendered
+  imported at the top of `frontend/src/main.ts` so Vite fingerprints and bundles the `woff2`
+  files. Icons use `lucide`'s `createElement` in `frontend/src/components/icons.ts` (rendered
   `aria-hidden="true"`, `focusable="false"`). Motion helpers live in
-  `apps/web/src/components/effects.ts` (pointer spotlight via CSS custom properties, one-shot
+  `frontend/src/components/effects.ts` (pointer spotlight via CSS custom properties, one-shot
   IntersectionObserver reveal, `MutationObserver` for async-rendered nodes) and
-  `apps/web/src/components/blur-text.ts` (word-stagger heading). Animations use only
+  `frontend/src/components/blur-text.ts` (word-stagger heading). Animations use only
   transform/filter/background so text contrast is never lowered mid-animation, and
-  `prefers-reduced-motion: reduce` disables them. Photos under `apps/web/public/images/events/`
+  `prefers-reduced-motion: reduce` disables them. Photos under `frontend/public/images/events/`
   are local Unsplash-licensed copies (see `references/event-image-credits.md`).
 - **CI:** `.github/workflows/ci.yml` is a proposed workflow using `actions/checkout@v4` and
   `actions/setup-node@v4`; it has not executed remotely because no GitHub remote is authorized yet.

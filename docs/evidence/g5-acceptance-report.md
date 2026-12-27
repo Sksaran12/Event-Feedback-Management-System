@@ -22,7 +22,7 @@ All commands were run from the repository root with Node 22.23.2 / npm 11.6.2; `
 | G5-01 | `npm run format:check` | 0 | "All matched files use Prettier code style!" |
 | G5-02 | `npm run lint` | 0 | ESLint clean (0 errors, 0 warnings) |
 | G5-03 | `npm run typecheck` | 0 | `tsc --noEmit` passes for contracts, API, web (strict) |
-| G5-04 | `npm run build` | 0 | contracts + API `tsc`; Vite production build emitted `apps/web/dist` |
+| G5-04 | `npm run build` | 0 | contracts + API `tsc`; Vite production build emitted `frontend/dist` |
 | G5-05 | `npm run test:unit` | 0 | Vitest 5.1.2: 5 files, 83/83 tests passed |
 | G5-06 | `npm run test:integration` | 0 | Vitest: 5 files, 84/84 tests passed (added security headers + log redaction) |
 | G5-07 | `npm run test:e2e` | 0 | Playwright 1.66.1: 29/29 tests passed against built app + fresh temp SQLite DB |
@@ -42,8 +42,8 @@ available for both Playwright suites (exit 0, 39 browser tests total).
 
 | FR | Requirement summary | Implementation | Automated evidence | Status |
 |---|---|---|---|---|
-| FR-01 | Home page title/purpose; nav Home·Events·Feedback·Review with accessible active state; not-found handling | `apps/web/index.html`, `pages/home-page.ts`, `router.ts`, `main.ts` | `tests/e2e/navigation.spec.ts` (home, nav switching, focus/announcer/aria-current, not-found), `tests/e2e/smoke.spec.ts` | Implemented + tested |
-| FR-02 | Events page lists seeded events from API with feedback action + states | `pages/events-page.ts` ← `GET /api/events` ← `database/seeds/events.json` (4 fictional events) | `tests/integration/events.test.ts`; `tests/e2e/navigation.spec.ts` (4 rows, link preselects event, loading/error/retry, empty) | Implemented + tested |
+| FR-01 | Home page title/purpose; nav Home·Events·Feedback·Review with accessible active state; not-found handling | `frontend/index.html`, `pages/home-page.ts`, `router.ts`, `main.ts` | `tests/e2e/navigation.spec.ts` (home, nav switching, focus/announcer/aria-current, not-found), `tests/e2e/smoke.spec.ts` | Implemented + tested |
+| FR-02 | Events page lists seeded events from API with feedback action + states | `pages/events-page.ts` ← `GET /api/events` ← `backend/database/seeds/events.json` (4 fictional events) | `tests/integration/events.test.ts`; `tests/e2e/navigation.spec.ts` (4 rows, link preselects event, loading/error/retry, empty) | Implemented + tested |
 | FR-03 | Accessible feedback form (event select, rating 1–5, comment 1–1,000 trimmed, labels, constraints, errors) | `pages/feedback-page.ts`, `features/feedback/validation.ts`, shared contracts, `styles/main.css` | `tests/unit/web-foundation.test.ts`, `product-contracts.test.ts`; `tests/e2e/feedback.spec.ts` L4-E01–E05; `tests/accessibility/pages.spec.ts` | Implemented + tested |
 | FR-04 | Backend welcome/health/readiness and predictable API behavior | `routes/system.ts` (200 `ok` / 503 `unavailable` based on DB query) | `tests/integration/system.test.ts` (incl. closed-DB health test) | Implemented + tested |
 | FR-05 | `POST /api/feedback` creates exactly one record; rejects invalid/unknown event without write; hostile text stored as text | `routes/feedback.ts`, `services/feedback-service.ts`, `repositories/feedback-repository.ts`, `0002_create_feedback.sql` | `tests/unit/feedback-service.test.ts`; `tests/integration/feedback.test.ts` (201 receipt, 400 fieldErrors incl. `__proto__`, 404 unknown/SQLi-shaped, 413, 429, no-write assertions); `tests/e2e/review.spec.ts` hostile text | Implemented + tested |
@@ -78,7 +78,7 @@ available for both Playwright suites (exit 0, 39 browser tests total).
 
 ## 4. Production-like local smoke test (summary)
 
-Recorded in `docs/evidence/deployment-smoke-test.md`: built API (`node apps/api/dist/server.js`)
+Recorded in `docs/evidence/deployment-smoke-test.md`: built API (`node backend/api/dist/server.js`)
 served built web assets and API on `127.0.0.1:3101` with a temp SQLite file. Verified: `GET /` 200
 with built asset, health 200, events 200 (4), valid POST 201 with trimmed receipt, production
 `GET /api/feedback` 403 fail-closed, unknown event 404, invalid rating type 400 with `fieldErrors`,

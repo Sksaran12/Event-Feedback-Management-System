@@ -8,9 +8,9 @@ import {
   feedbackListResponseSchema,
   feedbackReceiptSchema,
 } from '@event-feedback/contracts';
-import { openDatabase, type SqliteDatabase } from '../../apps/api/src/db/database.js';
-import { runMigrations } from '../../apps/api/src/db/migrations.js';
-import { loadSeedEvents, runSeeds } from '../../apps/api/src/db/seeds.js';
+import { openDatabase, type SqliteDatabase } from '../../backend/api/src/db/database.js';
+import { runMigrations } from '../../backend/api/src/db/migrations.js';
+import { loadSeedEvents, runSeeds } from '../../backend/api/src/db/seeds.js';
 import {
   countRows,
   createDatabaseFixture,

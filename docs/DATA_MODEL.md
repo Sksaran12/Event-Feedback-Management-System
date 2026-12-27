@@ -1,8 +1,8 @@
 # Data Model
 
 Status: **Implemented (Level 3, 2026-12-25) with SQLite (`better-sqlite3`).** Migrations live in
-`database/migrations`, seeds in `database/seeds/events.json`. Driver/consumers: `apps/api/src/db/*`,
-`apps/api/src/repositories/*`. ADR-002 is implemented; owner acceptance of the ADR register remains
+`backend/database/migrations`, seeds in `backend/database/seeds/events.json`. Driver/consumers: `backend/api/src/db/*`,
+`backend/api/src/repositories/*`. ADR-002 is implemented; owner acceptance of the ADR register remains
 pending and is recorded in `decision.md`.
 
 ## 1. Entities
@@ -54,11 +54,11 @@ for a stable tiebreaker. No unbounded list retrieval.
 
 ## 4. Migrations
 
-- Location: `database/migrations/NNNN_<description>.sql` (`0001_create_events.sql`,
+- Location: `backend/database/migrations/NNNN_<description>.sql` (`0001_create_events.sql`,
   `0002_create_feedback.sql`).
 - Forward-only, deterministic, applied in filename order, each inside a transaction; applied
   versions are tracked in `schema_migrations` (`version TEXT PRIMARY KEY`, `applied_at` UTC).
-- Runner: `runMigrations(db)` in `apps/api/src/db/migrations.ts`; CLI `npm run db:migrate` (builds
+- Runner: `runMigrations(db)` in `backend/api/src/db/migrations.ts`; CLI `npm run db:migrate` (builds
   contracts, then runs the API workspace CLI). The server runs migrations + seeds on every start
   (both are idempotent).
 - Re-running migrations on an up-to-date database applies nothing and reports the already-applied
@@ -68,7 +68,7 @@ for a stable tiebreaker. No unbounded list retrieval.
 
 ## 5. Seeds
 
-- Location: `database/seeds/events.json` (validated against `eventSchema` before insert).
+- Location: `backend/database/seeds/events.json` (validated against `eventSchema` before insert).
 - Four clearly fictional sample events with deterministic IDs and dates:
   `evt-seed-001` Community Tech Meetup (2027-01-15), `evt-seed-002` Campus Web Dev Workshop
   (2027-02-07), `evt-seed-003` Open Source Contribution Day (2027-03-21), `evt-seed-004` Design

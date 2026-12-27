@@ -53,7 +53,7 @@ Production-like local run (single service, same origin):
 
 ```bash
 npm run build
-npm start                 # http://127.0.0.1:3001  (serves API + built web from apps/web/dist)
+npm start                 # http://127.0.0.1:3001  (serves API + built web from frontend/dist)
 ```
 
 Local demo review requires non-production mode (`NODE_ENV=development` or `test`); with
@@ -110,7 +110,7 @@ integers; invalid configuration fails startup with a field-name message (no valu
   vermilion accent, hairline rules, no external fonts/assets. Masthead with wordmark and inline
   navigation (Home · Events · Feedback · Review); responsive at 320px/tablet/desktop with visible
   focus, skip link, reduced-motion handling, and focused error panels/summaries.
-- **Web (`apps/web`):**
+- **Web (`frontend`):**
   - Hash router with per-route `document.title`, focus to page `h1` on route change, route
     announcer live region, active nav via `aria-current="page"`, accessible not-found page.
   - Typed API client (`src/services/api.ts`) using shared Zod contracts, `ApiError` codes/status/
@@ -118,7 +118,7 @@ integers; invalid configuration fails startup with a field-name message (no valu
   - Home, Events, Feedback, Review pages with loading/empty/error/retry/success/pending states and
     safe DOM rendering (`textContent` only).
   - Shared feedback validation (`src/features/feedback/validation.ts`) reusing contract schemas.
-- **API (`apps/api`):**
+- **API (`backend/api`):**
   - `GET /api` welcome, `GET /api/health` DB-aware readiness (200/503).
   - `GET /api/events`, `POST /api/feedback` (201 receipt; 400 `VALIDATION_ERROR` + `fieldErrors`;
     404 `UNKNOWN_EVENT`; 413; 429 throttle with headers), `GET /api/feedback` (paginated/filtered;
@@ -127,11 +127,11 @@ integers; invalid configuration fails startup with a field-name message (no valu
     metadata-only logs, graceful shutdown, static asset serving.
   - SQLite persistence with versioned migrations, deterministic seeds, parameterized repositories,
     `PRAGMA foreign_keys = ON`, DB CHECK constraints, and in-memory submission throttle.
-- **Contracts (`packages/contracts`):** welcome/health/error plus events, feedback submission/
+- **Contracts (`backend/contracts`):** welcome/health/error plus events, feedback submission/
   receipt/list item, pagination, and review query Zod schemas, limits/labels/messages, and
   `toFieldErrors`.
-- **Database:** `database/migrations/0001_create_events.sql`,
-  `0002_create_feedback.sql`, `database/seeds/events.json` (4 fictional events).
+- **Database:** `backend/database/migrations/0001_create_events.sql`,
+  `0002_create_feedback.sql`, `backend/database/seeds/events.json` (4 fictional events).
 
 **Not present / blocked:** deployment, hosting configuration, HTTPS, backups/restore drill,
 reviewer authentication/access control (ADR-005), production operations (ADR-007), independent

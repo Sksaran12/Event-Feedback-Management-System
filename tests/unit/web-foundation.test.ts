@@ -6,17 +6,17 @@ import {
   RATING_VALUES,
   validateFeedbackDraft,
   type FeedbackDraft,
-} from '../../apps/web/src/features/feedback/validation';
-import { formatEventDate, formatSubmittedAt } from '../../apps/web/src/lib/format';
-import { getEventsViewState } from '../../apps/web/src/pages/events-page';
-import { REVIEW_PAGE_SIZE } from '../../apps/web/src/pages/review-page';
+} from '../../frontend/src/features/feedback/validation';
+import { formatEventDate, formatSubmittedAt } from '../../frontend/src/lib/format';
+import { getEventsViewState } from '../../frontend/src/pages/events-page';
+import { REVIEW_PAGE_SIZE } from '../../frontend/src/pages/review-page';
 import {
   buildFeedbackHash,
   buildReviewHash,
   parseRoute,
   ROUTE_TITLES,
-} from '../../apps/web/src/router';
-import { ApiError, errorMessage } from '../../apps/web/src/services/api';
+} from '../../frontend/src/router';
+import { ApiError, errorMessage } from '../../frontend/src/services/api';
 
 const allowedEventIds = ['evt-seed-001', 'evt-seed-002', 'evt-seed-003', 'evt-seed-004'];
 

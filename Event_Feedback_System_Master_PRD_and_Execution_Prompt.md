@@ -128,7 +128,7 @@ At bootstrap, verify the installed runtime, dependency compatibility, license an
 ```text
 Attendee / Reviewer
         |
-  Accessible web pages (apps/web)
+  Accessible web pages (frontend)
         |
   typed HTTP client -> /api/*
         |
@@ -138,7 +138,7 @@ Repository / parameterized SQL -> SQLite persistent database
         |
 Versioned migrations + seed data
 
-Shared API request/response schemas (packages/contracts)
+Shared API request/response schemas (backend/contracts)
 Tests + CI -> lint, type, unit, integration, browser, security, release gates
 ```
 

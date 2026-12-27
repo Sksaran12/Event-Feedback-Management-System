@@ -8,8 +8,8 @@ local demo mode to the public internet.
 
 Single deployable web service:
 
-- Runs the built API (`node apps/api/dist/server.js`, `npm start`) which also serves built frontend
-  assets from `apps/web/dist` at the same origin when present.
+- Runs the built API (`node backend/api/dist/server.js`, `npm start`) which also serves built frontend
+  assets from `frontend/dist` at the same origin when present.
 - SQLite database file stored on a persistent disk/volume outside the repository (configured by
   `DATABASE_PATH`).
 - HTTPS terminated by the hosting platform or reverse proxy.
@@ -53,7 +53,7 @@ environment variable is invalid.
 
 ## 4. Database operations
 
-- **Migrations:** forward-only versioned SQL under `database/migrations`, applied by
+- **Migrations:** forward-only versioned SQL under `backend/database/migrations`, applied by
   `npm run db:migrate` (or automatically on server start). Each migration runs inside a
   transaction and is recorded in `schema_migrations`. Always back up the SQLite file before running
   migrations on any non-local data.
@@ -103,10 +103,10 @@ host.
 - **Logs:** structured single-line JSON (`api_started`, `shutdown_requested`, sanitized error
   metadata). Never log comments, credentials, tokens, or full request bodies.
 - **Graceful shutdown:** SIGINT/SIGTERM closes the HTTP server; force-exit after 10s if connections
-  do not drain (implemented in `apps/api/src/server.ts`).
+  do not drain (implemented in `backend/api/src/server.ts`).
 - **Monitoring:** platform health probe on `/api/health`; correlate errors via `X-Request-Id`.
   No metrics/tracing stack exists.
-- **Security headers:** `apps/api/src/middleware/security-headers.ts` sets CSP, `nosniff`,
+- **Security headers:** `backend/api/src/middleware/security-headers.ts` sets CSP, `nosniff`,
   `no-referrer`, `X-Frame-Options: DENY`, `Permissions-Policy`, and HSTS only for secure requests.
   TLS termination and `trust proxy` still require platform review.
 - **Throttle:** in-memory fixed-window per direct client IP on `POST /api/feedback` only; resets on

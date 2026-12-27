@@ -1,7 +1,7 @@
 import { basename, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_DATABASE_PATH, loadEnv, type AppEnv } from '../../apps/api/src/config/env.js';
+import { DEFAULT_DATABASE_PATH, loadEnv, type AppEnv } from '../../backend/api/src/config/env.js';
 
 const REPO_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 

@@ -3,9 +3,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { SqliteDatabase } from './database.js';
 
-/** Repository-root `database/migrations` directory (works from src and dist). */
+/** Repository-root `backend/database/migrations` directory (works from src and dist). */
 export const MIGRATIONS_DIR = fileURLToPath(
-  new URL('../../../../database/migrations', import.meta.url),
+  new URL('../../../../backend/database/migrations', import.meta.url),
 );
 
 export interface MigrationResult {

@@ -76,7 +76,7 @@ describe('Server log redaction', () => {
     const baseUrl = `http://127.0.0.1:${port}`;
     const sentinel = 'SENSITIVE_ATTENDEE_COMMENT_DO_NOT_LOG_7f3a91';
 
-    const child = spawn(process.execPath, ['--import', 'tsx', 'apps/api/src/server.ts'], {
+    const child = spawn(process.execPath, ['--import', 'tsx', 'backend/api/src/server.ts'], {
       cwd: repoRoot,
       env: {
         ...process.env,

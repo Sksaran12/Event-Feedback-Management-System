@@ -1,7 +1,7 @@
 /**
  * Client-side feedback validation for UX only.
  *
- * The shared Zod contracts in `packages/contracts` are the single source of
+ * The shared Zod contracts in `backend/contracts` are the single source of
  * truth for limits and messages; the API remains authoritative for every
  * submission and re-validates the request body.
  */

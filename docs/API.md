@@ -48,7 +48,7 @@ Welcome endpoint (readiness-neutral).
 }
 ```
 
-Contract: `apiInfoSchema` in `packages/contracts/src/index.ts` (strict object).
+Contract: `apiInfoSchema` in `backend/contracts/src/index.ts` (strict object).
 
 ### `GET /api/health`
 
@@ -179,7 +179,7 @@ Ordering: newest first by `created_at DESC, id DESC` (stable tiebreaker).
 
 ## Validation and shared contracts
 
-`packages/contracts` owns runtime Zod 4 schemas and exported inferred types:
+`backend/contracts` owns runtime Zod 4 schemas and exported inferred types:
 `eventSchema`, `eventsResponseSchema`, `createFeedbackSchema`, `feedbackReceiptSchema`,
 `feedbackItemSchema`, `paginationSchema`, `feedbackListResponseSchema`, `feedbackQuerySchema`,
 plus field limit constants (`MIN_COMMENT_LENGTH`, `MAX_COMMENT_LENGTH`, `RATING_VALUES`,

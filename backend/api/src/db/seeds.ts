@@ -6,12 +6,12 @@ import type { SqliteDatabase } from './database.js';
 
 /** Deterministic fictional sample events (no real events, no attendee data). */
 export const SEEDS_FILE = fileURLToPath(
-  new URL('../../../../database/seeds/events.json', import.meta.url),
+  new URL('../../../../backend/database/seeds/events.json', import.meta.url),
 );
 
 const seedEventsSchema = z.array(eventSchema).min(1);
 
-/** Loads and validates the fictional seed events from `database/seeds/events.json`. */
+/** Loads and validates the fictional seed events from `backend/database/seeds/events.json`. */
 export function loadSeedEvents(filePath: string = SEEDS_FILE): Event[] {
   const raw: unknown = JSON.parse(readFileSync(filePath, 'utf8'));
   return seedEventsSchema.parse(raw);

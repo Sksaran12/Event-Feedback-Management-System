@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { SqliteDatabase } from '../../apps/api/src/db/database.js';
-import { openDatabase } from '../../apps/api/src/db/database.js';
-import { runMigrations } from '../../apps/api/src/db/migrations.js';
-import { runSeeds } from '../../apps/api/src/db/seeds.js';
-import { createFeedback, listFeedback } from '../../apps/api/src/services/feedback-service.js';
+import type { SqliteDatabase } from '../../backend/api/src/db/database.js';
+import { openDatabase } from '../../backend/api/src/db/database.js';
+import { runMigrations } from '../../backend/api/src/db/migrations.js';
+import { runSeeds } from '../../backend/api/src/db/seeds.js';
+import { createFeedback, listFeedback } from '../../backend/api/src/services/feedback-service.js';
 
 let db: SqliteDatabase;
 

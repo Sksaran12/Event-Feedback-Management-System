@@ -2,12 +2,12 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Express } from 'express';
-import { createApp } from '../../apps/api/src/app.js';
-import { openDatabase, type SqliteDatabase } from '../../apps/api/src/db/database.js';
-import { runMigrations } from '../../apps/api/src/db/migrations.js';
-import { runSeeds } from '../../apps/api/src/db/seeds.js';
-import type { RateLimitOptions } from '../../apps/api/src/middleware/rate-limit.js';
-import type { NodeEnvironment } from '../../apps/api/src/routes/feedback.js';
+import { createApp } from '../../backend/api/src/app.js';
+import { openDatabase, type SqliteDatabase } from '../../backend/api/src/db/database.js';
+import { runMigrations } from '../../backend/api/src/db/migrations.js';
+import { runSeeds } from '../../backend/api/src/db/seeds.js';
+import type { RateLimitOptions } from '../../backend/api/src/middleware/rate-limit.js';
+import type { NodeEnvironment } from '../../backend/api/src/routes/feedback.js';
 
 export interface DatabaseFixture {
   readonly db: SqliteDatabase;

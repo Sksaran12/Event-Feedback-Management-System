@@ -20,7 +20,7 @@ npm ci            # installs exactly from package-lock.json
 cp .env.example .env   # optional; defaults work with no .env file
 ```
 
-If `.env` exists it is ignored by Git and loaded by `apps/api/src/config/env.ts` via
+If `.env` exists it is ignored by Git and loaded by `backend/api/src/config/env.ts` via
 `process.loadEnvFile` without overriding already-exported variables.
 
 ## 3. Local development
@@ -31,7 +31,7 @@ npm run dev
 
 Runs `build:contracts`, then concurrently:
 
-- API: `tsx watch apps/api/src/server.ts` on `http://127.0.0.1:3001` (opens SQLite at
+- API: `tsx watch backend/api/src/server.ts` on `http://127.0.0.1:3001` (opens SQLite at
   `DATABASE_PATH`, applies pending migrations and idempotent seeds on start)
 - Web: Vite dev server on `http://localhost:5173`; `/api` requests are proxied to
   `API_PROXY_TARGET` (default `http://127.0.0.1:3001`). No wildcard CORS is enabled.
@@ -59,12 +59,12 @@ Never commit `.env` or real credentials; `data/` and `*.sqlite` are Git-ignored.
 ## 4. Build and production-like start
 
 ```bash
-npm run build     # contracts -> API (tsc) -> web (vite build to apps/web/dist)
-npm start         # node apps/api/dist/server.js serves API + built web on same origin
+npm run build     # contracts -> API (tsc) -> web (vite build to frontend/dist)
+npm start         # node backend/api/dist/server.js serves API + built web on same origin
 ```
 
 Local URL: `http://127.0.0.1:3001` (override with `API_HOST`/`API_PORT`). In production-like mode
-the API serves `apps/web/dist` when present and answers `/api/*`. This is **not** a deployment.
+the API serves `frontend/dist` when present and answers `/api/*`. This is **not** a deployment.
 Graceful shutdown: SIGINT/SIGTERM close the HTTP server (10s force-exit timer).
 
 Note: `NODE_ENV=production` makes `GET /api/feedback` return `403 FORBIDDEN` until ADR-005 access
@@ -93,7 +93,7 @@ Test layers and gate mappings are defined in `docs/TEST_PLAN.md` and `Test.lint`
 
 ## 6. Database migrations and seeds
 
-`npm run db:migrate` builds contracts then runs `tsx src/db/migrate-cli.ts` in `apps/api`;
+`npm run db:migrate` builds contracts then runs `tsx src/db/migrate-cli.ts` in `backend/api`;
 `npm run db:seed` runs `tsx src/db/seed-cli.ts`. Both honor `DATABASE_PATH` (set a temp path for
 experiments so the default local DB stays clean) and are also run automatically on server start.
 

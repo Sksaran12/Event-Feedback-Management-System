@@ -30,10 +30,10 @@
   Express 5.3 API, shared Zod 4.6 contracts (`@event-feedback/contracts`), ESLint 10 flat config,
   Prettier 3, Vitest 5.1.2 + Supertest, Playwright 1.66 + axe-core 4.14.
 - **Persistence (ADR-002, implemented at L3):** SQLite via `better-sqlite3@^13.2.0`
-  (+ `@types/better-sqlite3@^9.6.0` dev dep in `apps/api`), verified with Node 22.23.2. Default
+  (+ `@types/better-sqlite3@^9.6.0` dev dep in `backend/api`), verified with Node 22.23.2. Default
   `DATABASE_PATH=data/event-feedback.sqlite` resolved from repo root (absolute paths and
   `:memory:` preserved; `data/`/`*.sqlite` Git-ignored). `PRAGMA foreign_keys = ON` on every
-  connection; WAL mode enabled by `openDatabase` (see `apps/api/src/db/database.ts`).
+  connection; WAL mode enabled by `openDatabase` (see `backend/api/src/db/database.ts`).
 - **ADR status:** ADR-001, 002, 003, 004, 006 are implemented as Proposals whose owner acceptance
   is still pending. ADR-005 (review access/privacy/retention) and ADR-007 (hosting/deployment)
   remain **Proposed; owner decision required** before release or any real-user data collection.
@@ -61,9 +61,9 @@
   editorial theme with an Inter + indigo (`#4f46e5`) card-based event-tech SaaS UI across Home,
   Events, Feedback, Review, Not-found, and the sticky shell. Added `@fontsource-variable/inter`
   (5.3.2), `lucide` (1.96.0), four locally vendored Unsplash-licensed event photos
-  (`apps/web/public/images/events/`, credits in `references/event-image-credits.md`), and vanilla
-  TS motion helpers under `apps/web/src/components/{icons,blur-text,effects}.ts`. Styles split
-  into `apps/web/src/styles/{tokens,home,events,feedback,review,motion}.css` via `main.css`.
+  (`frontend/public/images/events/`, credits in `references/event-image-credits.md`), and vanilla
+  TS motion helpers under `frontend/src/components/{icons,blur-text,effects}.ts`. Styles split
+  into `frontend/src/styles/{tokens,home,events,feedback,review,motion}.css` via `main.css`.
   Redundant technical copy removed; demo and privacy disclosures retained. All IDs, routes,
   labels, API calls, database schemas, validation, and behaviors preserved.
 - **Redesign gate rerun (2026-12-26, actual results):** format:check 0, lint 0, typecheck 0,
@@ -79,16 +79,16 @@
 
 ### Levels 2–5 (implemented 2026-12-25; uncommitted at time of writing — see Git history)
 
-- **Shared contracts (`packages/contracts/src/index.ts`):** events, feedback submission (strict;
+- **Shared contracts (`backend/contracts/src/index.ts`):** events, feedback submission (strict;
   trimmed eventId/comment, integer rating 1–5, comment 1–1,000), receipt, list item, pagination,
   query (`eventId`, `limit` 1–100 default 20, `offset` ≥0), limits/labels/messages,
   `toFieldErrors` (Map + `Object.fromEntries`, safe against `__proto__`).
-- **Backend (`apps/api/src`):**
+- **Backend (`backend/api/src`):**
   - `GET /api`, `GET /api/health` (runs lightweight DB query; 200 `ok` / 503 `unavailable`),
     `GET /api/events`, `POST /api/feedback` (201 receipt; 400 `VALIDATION_ERROR` + `fieldErrors`;
     404 `UNKNOWN_EVENT` incl. FK-race mapping; 413; 429 `RATE_LIMITED`), `GET /api/feedback`
     (paginated/filtered newest-first `created_at DESC, id DESC`; 400 invalid query; 403
-    `FORBIDDEN` whenever `NODE_ENV=production`), static serving of `apps/web/dist` when present,
+    `FORBIDDEN` whenever `NODE_ENV=production`), static serving of `frontend/dist` when present,
     canonical error envelope, unknown `/api` 404, structured metadata-only logs, graceful shutdown.
   - In-memory fixed-window throttle (`middleware/rate-limit.ts`) on `POST /api/feedback` only,
     keyed by `req.ip` with bounded tracked clients; headers `RateLimit-Limit`,
@@ -98,7 +98,7 @@
   - Startup (`server.ts`) opens DB, runs migrations + seeds on every boot (idempotent), builds app
     with `createApp({ db, nodeEnv, feedbackRateLimit })`; `loadEnv` validates env and loads
     optional root `.env` without overriding existing vars.
-- **Database (`database/`, `apps/api/src/db`, `repositories`):**
+- **Database (`database/`, `backend/api/src/db`, `repositories`):**
   - `0001_create_events.sql` (events with title/description/event_date CHECKs),
     `0002_create_feedback.sql` (feedback FK to events ON UPDATE CASCADE ON DELETE RESTRICT, rating
     integer/range CHECK, comment length CHECK using SQLite trim whitespace set, `created_at`
@@ -107,7 +107,7 @@
     `seeds.ts` + `seeds/events.json` (4 fictional events `evt-seed-001`…`004`,
     `ON CONFLICT(id) DO NOTHING`), `migrate-cli.ts`/`seed-cli.ts` with root `db:migrate`/`db:seed`.
   - Repositories use parameterized prepared statements only.
-- **Frontend (`apps/web/src`):**
+- **Frontend (`frontend/src`):**
   - `services/api.ts`: typed client (`fetchApiInfo`, `fetchHealth`, `fetchEvents`,
     `createFeedback`, `fetchFeedback`) parsing via contracts, exact expected status (201 for POST),
     `ApiError` with `code`/`status`/`fieldErrors`/`requestId`, network → `NETWORK_ERROR`, malformed
@@ -166,11 +166,11 @@
 
 ### G6 preparation — owner-independent hardening (2026-12-27, uncommitted)
 
-- **Facts:** `apps/api/src/middleware/security-headers.ts` adds CSP (`default-src 'self'`,
+- **Facts:** `backend/api/src/middleware/security-headers.ts` adds CSP (`default-src 'self'`,
   `frame-ancestors 'none'`, `script-src 'self'`; `'unsafe-inline'` styles only for CSS custom
   properties), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
   `X-Frame-Options: DENY`, `Permissions-Policy`, and HSTS only when `req.secure`. Wired in
-  `apps/api/src/app.ts`; integration tests in `tests/integration/system.test.ts`.
+  `backend/api/src/app.ts`; integration tests in `tests/integration/system.test.ts`.
 - **Facts:** Added `@vitest/coverage-v8@5.1.2`, `npm run test:coverage`, Vitest alias to contracts
   TS source, and ≥80% lines/statements/functions thresholds on core modules (91.98% lines measured,
   167 tests pass). Added `tests/integration/logging.test.ts` (structured logs, no feedback text or
@@ -184,6 +184,24 @@
   because `docs/evidence/g6-owner-authorization.md` is intentionally absent.
 - **Assumption:** On Windows, `child.kill('SIGTERM')` terminates a spawned Node process without
   running its SIGTERM handler, so the logging test does not assert the `shutdown_requested` line.
+
+### Frontend/backend folder restructure (2026-12-27, owner-authorized)
+
+- **Facts:** Product code now lives in `frontend/` (Vite web app) and
+  `backend/api/`, `backend/contracts/` (shared Zod package `@event-feedback/contracts`),
+  `backend/database/` (migrations + seeds). Cross-cutting `tests/`, `scripts/`, `docs/`,
+  `references/` and root governance/config files stay at the repository root. `AGENTS.md` §2
+  documents this layout as superseding the PRD's illustrative tree. npm workspaces are
+  `["frontend", "backend/api", "backend/contracts"]`.
+- **Facts:** Updated all relative URLs (`backend/api/src/app.ts` static frontend dist,
+  `backend/api/src/db/{migrations,seeds}.ts`, `backend/api/src/config/env.ts`,
+  `frontend/vite.config.ts`, `frontend/tsconfig.json`, tests, `scripts/validate-scaffold.mjs`)
+  and docs. Full gates rerun after the move: format:check, lint, typecheck, build, test:unit
+  (83), test:integration (84), test:coverage (167, 91.98% lines), test:e2e (29), test:a11y (12),
+  security:audit, security:secrets, validate:scaffold (161), db:migrate/db:seed all PASS;
+  `validate:release` still exits 1 (fail-closed). Committed and pushed to `origin/main`.
+- **Note:** Ignored build artifacts in old `apps/` and `packages/` folders may remain locally
+  while another session's dev servers hold file locks; they are Git-ignored and unused.
 
 ## Known conventions and constraints
 

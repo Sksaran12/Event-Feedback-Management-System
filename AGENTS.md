@@ -24,11 +24,11 @@ Build a small full-stack teaching application that lets event attendees submit f
 ```text
 README.md          Quick start, commands, local URLs, environment variables
 AGENTS.md          Engineering rules (this file)
-apps/web/          Vite + vanilla TypeScript frontend (skeleton at G0)
-apps/api/          Express + TypeScript API (welcome + health skeleton at G0)
-packages/contracts Shared Zod schemas and types (@event-feedback/contracts)
-database/          Versioned SQL migrations and deterministic seeds (L3)
-tests/             unit, integration, e2e, accessibility, fixtures
+frontend/          Vite + vanilla TypeScript frontend (pages, components, styles, assets)
+backend/api/       Express + TypeScript API (config, routes, services, repositories, db)
+backend/contracts/ Shared Zod schemas and types (@event-feedback/contracts)
+backend/database/  Versioned SQL migrations and deterministic seeds (L3)
+tests/             unit, integration, e2e, accessibility, fixtures, support
 scripts/           scaffold validator, release check, secret scan
 docs/              PRD, architecture, API, data model, roadmap, test plan, threat model, deployment, validation
 references/        Official source register, framework/security notes, verification log
@@ -36,6 +36,10 @@ Ponytail.rtk       Skill/MCP audit manifest (project-defined JSON)
 standards.config   Enforceable engineering standard profile (project-defined JSON)
 Test.lint          Test/lint/type/security gate contract (project-defined JSON)
 ```
+
+This `frontend/` + `backend/` layout (owner-authorized 2026-12-27) supersedes the illustrative
+directory tree in the Master PRD; `backend/contracts` is the shared Zod contract package consumed
+by both frontend and backend through `@event-feedback/contracts`.
 
 Read every applicable instruction file before modifying code. If a subdirectory later adds a
 narrower `AGENTS.md`, follow it for that subtree. Never overwrite or delete unrelated files.
@@ -73,7 +77,7 @@ Prettier 3, SQLite (driver decision pending at L3).
   proportionate SOLID; avoid speculative abstraction layers.
 - Keep HTTP transport (routes/middleware), business rules (services), and persistence
   (repositories) separate. Do not couple browser UI to database internals.
-- Validate at trust boundaries using schemas from `packages/contracts`; never trust client
+- Validate at trust boundaries using schemas from `backend/contracts`; never trust client
   validation. Share contract types instead of duplicating shapes.
 - Parameterized SQL only; never build queries from user input. Use safe DOM APIs (`textContent`)
   rather than injecting HTML. Never expose secrets through client bundles, logs, or error bodies.

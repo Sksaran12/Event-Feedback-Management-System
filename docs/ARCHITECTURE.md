@@ -10,21 +10,21 @@ access/privacy/retention) and ADR-007 (hosting).
 ```text
 Attendee / Reviewer (browser, hash routes: #/home, #/events, #/feedback, #/review)
        |
-  Accessible web pages (apps/web, Vite + vanilla TypeScript)
+  Accessible web pages (frontend, Vite + vanilla TypeScript)
        |
-  Typed HTTP client (apps/web/src/services/api.ts) -> /api/*
+  Typed HTTP client (frontend/src/services/api.ts) -> /api/*
        |
-  Express routes (apps/api/src/routes: system, events, feedback)
+  Express routes (backend/api/src/routes: system, events, feedback)
        |  middleware: X-Request-Id, express.json(16kb), in-memory POST throttle, error handler
        |
-  Business rules (apps/api/src/services/feedback-service.ts) + validation (packages/contracts)
+  Business rules (backend/api/src/services/feedback-service.ts) + validation (backend/contracts)
        |
   Repositories (parameterized better-sqlite3 statements) -> persistent SQLite file
        |
-  Versioned migrations (database/migrations) + deterministic seeds (database/seeds/events.json)
+  Versioned migrations (backend/database/migrations) + deterministic seeds (backend/database/seeds/events.json)
 ```
 
-Shared contracts (`packages/contracts`) hold Zod 4 schemas and inferred TypeScript types used by
+Shared contracts (`backend/contracts`) hold Zod 4 schemas and inferred TypeScript types used by
 the API (authoritative server-side validation and response parsing) and the web client (UX
 validation hints and response/error validation).
 
@@ -32,9 +32,9 @@ validation hints and response/error validation).
 
 | Path | Responsibility | Current state |
 |---|---|---|
-| `apps/web` | Vite 8 + vanilla TypeScript + semantic HTML/CSS. Pages, router, API client, states, styles. | L4/L5: hash routes Home, Events, Feedback, Review, Not found; real API integration (loading/error/retry/empty/success/pending states); shared validation; safe DOM rendering; responsive Inter + indigo card-based SaaS UI with bundled webfont/icons and local event imagery. |
-| `apps/api` | Express 5 + TypeScript API. Config, middleware, routes, services, repositories, SQLite db/migrations/seeds. | `GET /api`, `GET /api/health` (DB-aware 200/503), `GET /api/events`, `POST /api/feedback` (201/400/404/413/429), `GET /api/feedback` (paginated/filtered; 403 fail-closed in production), static built web assets, canonical error envelope, graceful shutdown. |
-| `packages/contracts` | Shared Zod schemas/types (`@event-feedback/contracts`). | Welcome/health/error, events, feedback submission, receipt, list item, pagination, query schemas, limits/messages, `toFieldErrors`. |
+| `frontend` | Vite 8 + vanilla TypeScript + semantic HTML/CSS. Pages, router, API client, states, styles. | L4/L5: hash routes Home, Events, Feedback, Review, Not found; real API integration (loading/error/retry/empty/success/pending states); shared validation; safe DOM rendering; responsive Inter + indigo card-based SaaS UI with bundled webfont/icons and local event imagery. |
+| `backend/api` | Express 5 + TypeScript API. Config, middleware, routes, services, repositories, SQLite db/migrations/seeds. | `GET /api`, `GET /api/health` (DB-aware 200/503), `GET /api/events`, `POST /api/feedback` (201/400/404/413/429), `GET /api/feedback` (paginated/filtered; 403 fail-closed in production), static built web assets, canonical error envelope, graceful shutdown. |
+| `backend/contracts` | Shared Zod schemas/types (`@event-feedback/contracts`). | Welcome/health/error, events, feedback submission, receipt, list item, pagination, query schemas, limits/messages, `toFieldErrors`. |
 | `database` | Versioned SQL migrations and deterministic seeds. | `0001_create_events.sql`, `0002_create_feedback.sql`, `seeds/events.json` (4 fictional events). |
 | `tests` | Unit, integration, e2e, accessibility, support helpers. | Unit (validators/service/env/web foundation), integration (system/events/feedback/database), Playwright e2e (smoke, navigation, feedback, review), a11y axe scans. |
 | `scripts` | Scaffold validator, release evidence check, baseline secret scan. | Implemented; `validate:release` fails closed until G5/G6 evidence exists. |
@@ -64,7 +64,7 @@ validation hints and response/error validation).
 9. `errorHandler` maps body-parser errors and unexpected errors to the canonical envelope
    (`INTERNAL_ERROR` 500) without leaking stack traces; it logs only structured metadata (event
    name, method, path, request id, error name).
-10. In production-like start (`node apps/api/dist/server.js`), built assets from `apps/web/dist`
+10. In production-like start (`node backend/api/dist/server.js`), built assets from `frontend/dist`
     are served on the same origin when present.
 
 Web flow: each route render is async; pages set `aria-busy` on their content region and show a
@@ -82,7 +82,7 @@ page loads events and the first page (limit 10) in parallel, supports event filt
   the same schemas for immediate UX hints and is not a security boundary.
 - Errors use one envelope: `{ "error": { "code", "message", "requestId"?, "fieldErrors"? } }`.
 - No wildcard CORS: development uses the Vite proxy; production uses same-origin.
-- Environment configuration is validated at API startup (`apps/api/src/config/env.ts`).
+- Environment configuration is validated at API startup (`backend/api/src/config/env.ts`).
 - All dynamic DOM content renders through `textContent`/safe DOM APIs, never `innerHTML`.
 - Production review is fail-closed (403) until ADR-005 is accepted and implemented.
 

@@ -50,7 +50,7 @@ and ADR-007 are accepted and implemented; residual risks are listed below.
 - **ADR-007 unresolved:** no HTTPS/TLS termination, hosting, secret store, or backup/restore
   process exists; default local HTTP on `127.0.0.1` only.
 - **No independent security audit / penetration test / SAST / DAST.** No gitleaks/trufflehog.
-- **Security headers middleware implemented** (`apps/api/src/middleware/security-headers.ts`):
+- **Security headers middleware implemented** (`backend/api/src/middleware/security-headers.ts`):
   CSP (`default-src 'self'`, `frame-ancestors 'none'`, `script-src 'self'`, inline styles only for
   CSS custom properties), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
   `X-Frame-Options: DENY`, `Permissions-Policy`, and HSTS only when Express considers the request

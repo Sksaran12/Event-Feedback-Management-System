@@ -15,4 +15,4 @@ for (const suffix of ['', '-wal', '-shm']) {
   rmSync(`${databasePath}${suffix}`, { force: true });
 }
 
-await import('../../apps/api/dist/server.js');
+await import('../../backend/api/dist/server.js');
