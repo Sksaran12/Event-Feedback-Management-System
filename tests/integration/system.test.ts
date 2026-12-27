@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -120,4 +122,16 @@ describe('API smoke skeleton and health readiness', () => {
     expect(response.headers['x-content-type-options']).toBe('nosniff');
     expect(response.headers['content-security-policy']).toContain("default-src 'self'");
   });
+
+  it.skipIf(!existsSync(resolve('frontend/dist/index.html')))(
+    'serves the built HTML shell with no-cache and critical styles',
+    async () => {
+      const response = await request(createTestApp(fixture.db)).get('/').expect(200);
+      expect(response.headers['cache-control']).toContain('no-cache');
+      expect(response.text).toContain('class="app-boot"');
+      expect(response.text).toContain('Critical shell styles');
+      expect(response.text).toContain('/favicon.svg');
+      expect(response.text).toContain('viewBox="0 0 40 40"');
+    },
+  );
 });

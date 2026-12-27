@@ -36,23 +36,16 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 }
 
 /**
- * Starts background data loading for a freshly rendered page. On the first
- * document load this waits for the `load` event so the static loading state
- * paints first and API latency does not hold up page load; once loaded
- * (client-side navigation, retries) the task starts synchronously.
+ * Starts background data loading as soon as the document is interactive,
+ * so API reads do not wait for images/fonts to finish loading. The static
+ * loading panel is already painted by the synchronous page render.
  */
 export function runAfterPageLoad(task: () => void): void {
-  if (document.readyState === 'complete') {
+  if (document.readyState !== 'loading') {
     task();
     return;
   }
-  window.addEventListener(
-    'load',
-    () => {
-      task();
-    },
-    { once: true },
-  );
+  document.addEventListener('DOMContentLoaded', () => task(), { once: true });
 }
 
 /** Focuses an element without throwing if it is missing from the DOM. */

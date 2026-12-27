@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <defs>
+    <linearGradient id="efms-bg" x1="2" y1="2" x2="38" y2="38" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4F46E5" />
+      <stop offset="1" stop-color="#8B5CF6" />
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="40" height="40" rx="11" fill="url(#efms-bg)" />
+  <circle cx="32" cy="9" r="6" fill="#FFFFFF" fill-opacity="0.14" />
+  <rect x="6.5" y="8.5" width="22" height="22" rx="5" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="1.8" />
+  <path d="M6.5 14.5H28.5M12 5.5V10.5M23 5.5V10.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+  <path
+    d="M16 25C16 22.24 18.24 20 21 20H30C32.76 20 35 22.24 35 25V29C35 31.76 32.76 34 30 34H28L23 37.5V34H21C18.24 34 16 31.76 16 29V25Z"
+    fill="#FFFFFF"
+  />
+  <path d="M21 26.5H30M21 30H27" stroke="#4F46E5" stroke-width="1.8" stroke-linecap="round" />
+</svg>

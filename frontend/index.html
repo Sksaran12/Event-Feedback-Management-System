@@ -4,11 +4,219 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#4f46e5" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta
       name="description"
       content="Event Feedback Management System — collect attendee feedback for events and review responses."
     />
     <title>Event Feedback Management System</title>
+    <!-- Critical shell styles: prevent an unstyled HTML flash before CSS/JS boots. -->
+    <style>
+      :root {
+        color-scheme: light;
+        --brand-600: #4f46e5;
+        --brand-50: #eef2ff;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --text-muted: #475569;
+        --font-sans:
+          'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #f8fafc;
+        color: var(--text);
+        font-family: var(--font-sans);
+        line-height: 1.55;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+      }
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        z-index: 60;
+        padding: 0.7rem 1rem;
+        background: var(--brand-600);
+        color: #fff;
+        font-weight: 650;
+        text-decoration: none;
+      }
+      .skip-link:focus {
+        left: 0;
+      }
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+        background: rgba(255, 255, 255, 0.9);
+      }
+      .site-header-inner,
+      main,
+      .site-footer-inner {
+        width: min(100% - 2rem, 72rem);
+        margin-inline: auto;
+      }
+      .site-header-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.55rem 1.5rem;
+        padding-block: 0.7rem;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 750;
+      }
+      .brand-text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.15;
+      }
+      .brand-sub {
+        color: var(--text-muted);
+        font-size: 0.72rem;
+        font-weight: 550;
+      }
+      .brand-mark,
+      .footer-mark {
+        display: grid;
+        place-items: center;
+        flex: none;
+        border-radius: 13px;
+        background: linear-gradient(135deg, #4f46e5 0%, #8b5cf6 100%);
+      }
+      .brand-mark {
+        width: 2.5rem;
+        height: 2.5rem;
+      }
+      .footer-mark {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 9px;
+      }
+      .nav-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.2rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        min-height: 2.6rem;
+        padding: 0.45rem 0.85rem;
+        border-radius: 999px;
+        color: #334155;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .nav-link[aria-current='page'] {
+        background: var(--brand-600);
+        color: #fff;
+      }
+      .nav-toggle {
+        display: none;
+        place-items: center;
+        width: 2.6rem;
+        height: 2.6rem;
+        margin-inline-start: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #fff;
+        color: var(--text);
+        font-size: 1.2rem;
+        cursor: pointer;
+      }
+      @media (max-width: 640px) {
+        .site-header-inner {
+          flex-wrap: nowrap;
+        }
+        .nav-toggle {
+          display: inline-grid;
+        }
+        .primary-nav {
+          display: none;
+        }
+        .primary-nav.is-open {
+          display: block;
+        }
+      }
+      main {
+        flex: 1;
+        padding-block: 2rem 3rem;
+      }
+      .app-boot {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 45vh;
+        color: var(--text-muted);
+        font-size: 0.94rem;
+      }
+      .site-footer {
+        border-top: 1px solid var(--border);
+        background: #fff;
+      }
+      .site-footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 2rem;
+        padding-block: 1.35rem;
+      }
+      .footer-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+      }
+      .footer-title {
+        margin: 0;
+        font-size: 0.86rem;
+        font-weight: 700;
+      }
+      .footer-note,
+      .footer-meta {
+        margin: 0.1rem 0 0;
+        color: var(--text-muted);
+        font-size: 0.78rem;
+      }
+    </style>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -16,7 +224,35 @@
       <div class="site-header-inner">
         <a class="brand" href="#/home">
           <span class="brand-mark" aria-hidden="true">
-            <span data-lucide="CalendarHeart" class="icon"></span>
+            <svg viewBox="0 0 40 40" fill="none" width="28" height="28">
+              <circle cx="32" cy="9" r="6" fill="#FFFFFF" fill-opacity="0.16" />
+              <rect
+                x="6.5"
+                y="8.5"
+                width="22"
+                height="22"
+                rx="5"
+                stroke="#FFFFFF"
+                stroke-opacity="0.92"
+                stroke-width="1.8"
+              />
+              <path
+                d="M6.5 14.5H28.5M12 5.5V10.5M23 5.5V10.5"
+                stroke="#FFFFFF"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+              <path
+                d="M16 25C16 22.24 18.24 20 21 20H30C32.76 20 35 22.24 35 25V29C35 31.76 32.76 34 30 34H28L23 37.5V34H21C18.24 34 16 31.76 16 29V25Z"
+                fill="#FFFFFF"
+              />
+              <path
+                d="M21 26.5H30M21 30H27"
+                stroke="#4F46E5"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+            </svg>
           </span>
           <span class="brand-text">
             <span class="brand-name">Event Feedback</span>
@@ -64,7 +300,9 @@
       </div>
     </header>
     <main id="main" tabindex="-1">
-      <div id="view"></div>
+      <div id="view">
+        <div class="app-boot" role="status" aria-live="polite">Loading Event Feedback…</div>
+      </div>
       <div
         id="route-announcer"
         class="visually-hidden"
@@ -82,7 +320,34 @@
       <div class="site-footer-inner">
         <div class="footer-brand">
           <span class="footer-mark" aria-hidden="true">
-            <span data-lucide="CalendarHeart" class="icon"></span>
+            <svg viewBox="0 0 40 40" fill="none" width="22" height="22">
+              <rect
+                x="6.5"
+                y="8.5"
+                width="22"
+                height="22"
+                rx="5"
+                stroke="#FFFFFF"
+                stroke-opacity="0.92"
+                stroke-width="2"
+              />
+              <path
+                d="M6.5 14.5H28.5M12 5.5V10.5M23 5.5V10.5"
+                stroke="#FFFFFF"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <path
+                d="M16 25C16 22.24 18.24 20 21 20H30C32.76 20 35 22.24 35 25V29C35 31.76 32.76 34 30 34H28L23 37.5V34H21C18.24 34 16 31.76 16 29V25Z"
+                fill="#FFFFFF"
+              />
+              <path
+                d="M21 26.5H30M21 30H27"
+                stroke="#4F46E5"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
           </span>
           <div>
             <p class="footer-title">Event Feedback Management System</p>

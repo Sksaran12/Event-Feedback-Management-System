@@ -222,6 +222,13 @@
   viewing an already-seeded database. Verified `npm run dev`: `localhost:5173` 200,
   `localhost:5173/api/events` 200, `127.0.0.1:3001/api` 200; coverage 168 tests / 92.11% lines,
   E2E 31/31, a11y 13/13 pass. Documented in `README.md`.
+- **Custom brand logo + initial-load/cache fix (2026-12-27):** replaced `CalendarHeart` icon mark
+  with a bespoke inline SVG monogram (calendar frame + feedback speech bubble on an indigo→violet
+  gradient tile) in `frontend/index.html`, plus `frontend/public/favicon.svg`. Added critical
+  inline shell CSS and an `.app-boot` loading placeholder in `index.html` to eliminate the
+  unstyled/empty HTML flash; `runAfterPageLoad` now starts on `DOMContentLoaded` instead of `load`;
+  `backend/api/src/app.ts` sets `Cache-Control: no-cache` on `index.html` and immutable caching
+  on Vite-hashed `/assets/*`. Coverage 169 tests / 92.11% lines, E2E 31/31, a11y 13/13 pass.
 
 ## Known conventions and constraints
 

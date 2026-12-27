@@ -1,5 +1,6 @@
 import express, { type Express } from 'express';
 import { existsSync } from 'node:fs';
+import { sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { SqliteDatabase } from './db/database.js';
 import { errorHandler } from './middleware/error-handler.js';
@@ -48,7 +49,19 @@ export function createApp(options: AppOptions): Express {
   // In production-like start, serve the built frontend from the same origin.
   const webDist = fileURLToPath(new URL('../../../frontend/dist', import.meta.url));
   if (existsSync(webDist)) {
-    app.use(express.static(webDist));
+    // HTML must always revalidate so a cached shell never pairs with stale assets;
+    // Vite-fingerprinted assets under /assets/ can be cached immutably.
+    app.use(
+      express.static(webDist, {
+        setHeaders(res, filePath) {
+          if (filePath.endsWith('index.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          } else if (filePath.includes(`${sep}assets${sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          }
+        },
+      }),
+    );
   }
 
   // Unknown API routes return the canonical JSON error envelope.
