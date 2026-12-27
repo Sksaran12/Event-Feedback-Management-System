@@ -8,7 +8,10 @@
 - **Purpose:** Teaching-oriented full-stack app for collecting attendee feedback (event, rating
   1–5, comment) and reviewing persisted feedback. See `docs/PRD.md`.
 - **Repository root:** `F:\WEB_DEVELOPMENT_COURSE\My PROJECT\Event Feedback Management System`
-  (local Git repository initialized on branch `main`; no remote configured; nothing pushed).
+  (Git branch `main`; on 2026-12-27 owner supplied
+  `https://github.com/Sksaran12/Event-Feedback-Management-System.git` as `origin` and explicitly
+  authorized pushing the local code; commit `cf032c9` pushed to `origin/main`. Still nothing
+  deployed or published as a service).
 - **Source PRD file kept at root:** `Event_Feedback_System_Master_PRD_and_Execution_Prompt.md`
   (copy stored at `docs/PRD.md`).
 
