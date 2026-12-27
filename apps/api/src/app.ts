@@ -6,6 +6,7 @@ import { errorHandler } from './middleware/error-handler.js';
 import { createErrorBody } from './middleware/api-error.js';
 import { DEFAULT_FEEDBACK_RATE_LIMIT, type RateLimitOptions } from './middleware/rate-limit.js';
 import { requestIdMiddleware } from './middleware/request-id.js';
+import { securityHeadersMiddleware } from './middleware/security-headers.js';
 import { createEventsRouter } from './routes/events.js';
 import { createFeedbackRouter, type NodeEnvironment } from './routes/feedback.js';
 import { createSystemRouter } from './routes/system.js';
@@ -36,6 +37,7 @@ export function createApp(options: AppOptions): Express {
 
   app.disable('x-powered-by');
 
+  app.use(securityHeadersMiddleware({ nodeEnv }));
   app.use(requestIdMiddleware);
   app.use(express.json({ limit: MAX_JSON_BODY }));
 

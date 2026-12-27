@@ -5,8 +5,9 @@ import {
   type Pagination,
   type Rating,
 } from '@event-feedback/contracts';
+import { icon } from '../components/icons';
 import { focusPanelHeading, renderErrorPanel, renderLoadingPanel } from '../components/states';
-import { el } from '../lib/dom';
+import { el, runAfterPageLoad } from '../lib/dom';
 import { formatSubmittedAt } from '../lib/format';
 import { buildFeedbackHash } from '../router';
 import { errorMessage, fetchEvents, fetchFeedback } from '../services/api';
@@ -36,6 +37,7 @@ function renderFeedbackCard(item: FeedbackItem): HTMLElement {
       ]),
       el('p', { className: 'feedback-comment', text: item.comment }),
       el('p', { className: 'feedback-meta' }, [
+        icon('Clock'),
         el('span', { text: 'Submitted ' }),
         el('time', {
           text: formatSubmittedAt(item.createdAt),
@@ -76,10 +78,7 @@ export function renderReviewPage(initialEventId = ''): HTMLElement {
     },
     [
       el('div', { className: 'form-field review-filter' }, [
-        el('label', { attrs: { for: 'review-event' } }, [
-          el('span', { className: 'field-no', text: '01', attrs: { 'aria-hidden': 'true' } }),
-          'Filter by event',
-        ]),
+        el('label', { text: 'Filter by event', attrs: { for: 'review-event' } }),
         filterSelect,
       ]),
     ],
@@ -103,11 +102,11 @@ export function renderReviewPage(initialEventId = ''): HTMLElement {
         ]),
         el('p', {
           className: 'lead',
-          text: 'Read the feedback saved to the database, newest first. This local review view is for development and demo use only.',
+          text: 'Read feedback saved to the local database, newest first. This review view is for development and demo use only.',
         }),
       ]),
       el('p', {
-        className: 'note',
+        className: 'note review-note',
         text: 'Local demo mode — production review access control is awaiting an owner decision, so a production server will refuse this list.',
       }),
       el('div', { className: 'review-toolbar' }, [filterForm, countStatus]),
@@ -162,11 +161,17 @@ export function renderReviewPage(initialEventId = ''): HTMLElement {
       );
     }
     if (pagination.hasMore) {
-      const button = el('button', {
-        className: 'button button-quiet',
-        text: options.error === undefined ? 'Load more feedback' : 'Try loading more again',
-        attrs: { type: 'button', id: 'review-load-more' },
-      });
+      const button = el(
+        'button',
+        {
+          className: 'button button-quiet',
+          attrs: { type: 'button', id: 'review-load-more' },
+        },
+        [
+          icon('Plus'),
+          options.error === undefined ? 'Load more feedback' : 'Try loading more again',
+        ],
+      );
       button.addEventListener('click', () => {
         void loadMore();
       });
@@ -199,11 +204,14 @@ export function renderReviewPage(initialEventId = ''): HTMLElement {
       });
       const actions = el('div', { className: 'button-row' });
       if (filtered) {
-        const clear = el('button', {
-          className: 'button button-quiet',
-          text: 'Show all feedback',
-          attrs: { type: 'button', id: 'review-clear-filter' },
-        });
+        const clear = el(
+          'button',
+          {
+            className: 'button button-quiet',
+            attrs: { type: 'button', id: 'review-clear-filter' },
+          },
+          [icon('RotateCcw'), 'Show all feedback'],
+        );
         clear.addEventListener('click', () => {
           selectedEventId = '';
           filterSelect.value = '';
@@ -212,11 +220,14 @@ export function renderReviewPage(initialEventId = ''): HTMLElement {
         actions.append(clear);
       }
       actions.append(
-        el('a', {
-          className: 'button button-primary',
-          text: 'Share your feedback',
-          attrs: { href: filtered ? buildFeedbackHash(selectedEventId) : '#/feedback' },
-        }),
+        el(
+          'a',
+          {
+            className: 'button button-primary',
+            attrs: { href: filtered ? buildFeedbackHash(selectedEventId) : '#/feedback' },
+          },
+          [icon('MessageSquarePlus'), 'Share your feedback'],
+        ),
       );
       const empty = el(
         'section',
@@ -225,6 +236,9 @@ export function renderReviewPage(initialEventId = ''): HTMLElement {
           attrs: { 'aria-labelledby': 'review-empty-title' },
         },
         [
+          el('span', { className: 'empty-icon', attrs: { 'aria-hidden': 'true' } }, [
+            icon('Inbox'),
+          ]),
           heading,
           el('p', {
             text: filtered
@@ -382,6 +396,8 @@ export function renderReviewPage(initialEventId = ''): HTMLElement {
   });
 
   populateEventFilter();
-  void loadInitial();
+  runAfterPageLoad(() => {
+    void loadInitial();
+  });
   return page;
 }

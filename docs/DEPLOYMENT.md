@@ -71,10 +71,10 @@ environment variable is invalid.
 
 ## 5. Release gate checklist (G5/G6)
 
-1. `npm run validate:scaffold`, `format:check`, `lint`, `typecheck`, `test:unit`,
-   `test:integration`, `test:e2e`, `test:a11y`, `security:audit`, `security:secrets`,
-   `db:migrate`, `db:seed` all PASS with evidence — **recorded for L5 in
-   `docs/evidence/g5-acceptance-report.md`.**
+1. `npm run validate:scaffold`, `format:check`, `lint`, `typecheck`, `build`, `test:unit`,
+   `test:integration`, `test:coverage`, `test:e2e`, `test:a11y`, `security:audit`,
+   `security:secrets`, `db:migrate`, `db:seed` all PASS with evidence — **recorded for L5/G6
+   preparation in `docs/evidence/g5-acceptance-report.md`.**
 2. `docs/evidence/security-review.md`, `docs/evidence/accessibility-manual-review.md`,
    `docs/evidence/g5-acceptance-report.md` present and complete (G5 acceptance). — Self-review
    artifacts exist with honest scope limits; independent human audit and owner G5 acceptance are
@@ -84,6 +84,9 @@ environment variable is invalid.
 4. Staging deployment smoke test recorded at `docs/evidence/deployment-smoke-test.md` (HTTPS,
    health, submit feedback, review access control, persistence across restart). — Only a **local
    production-like smoke test** is recorded; staging does not exist.
+4a. A local SQLite backup/restore drill passed on a temporary database
+    (`docs/evidence/backup-restore-drill.md`); **platform persistent-disk and staging-host backup
+    verification remain pending** (ADR-007).
 5. Explicit owner authorization with the word `AUTHORIZED` recorded in
    `docs/evidence/g6-owner-authorization.md`. — **Not present by design.**
 6. `npm run validate:release` exits 0. — Currently exits 1 (missing G5/G6 evidence bundle,
@@ -103,6 +106,9 @@ host.
   do not drain (implemented in `apps/api/src/server.ts`).
 - **Monitoring:** platform health probe on `/api/health`; correlate errors via `X-Request-Id`.
   No metrics/tracing stack exists.
+- **Security headers:** `apps/api/src/middleware/security-headers.ts` sets CSP, `nosniff`,
+  `no-referrer`, `X-Frame-Options: DENY`, `Permissions-Policy`, and HSTS only for secure requests.
+  TLS termination and `trust proxy` still require platform review.
 - **Throttle:** in-memory fixed-window per direct client IP on `POST /api/feedback` only; resets on
   restart; requires `trust proxy` review when placed behind a reverse proxy.
 - **Privacy:** no real attendee data before ADR-005 acceptance; synthetic data only in

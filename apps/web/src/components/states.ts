@@ -1,4 +1,5 @@
 import { el } from '../lib/dom';
+import { icon } from './icons';
 
 /** Polite loading indicator announced by assistive technology. */
 export function renderLoadingPanel(message: string): HTMLElement {
@@ -27,27 +28,35 @@ export interface ErrorPanelOptions {
  * focusable so callers can move focus to the message after a failed load.
  */
 export function renderErrorPanel(options: ErrorPanelOptions): HTMLElement {
-  const children: HTMLElement[] = [
+  const body = el('div', { className: 'state-panel-body' }, [
     el('h2', {
       className: 'state-panel-title',
       text: options.title,
       attrs: { tabindex: '-1' },
     }),
     el('p', { className: 'state-panel-text', text: options.message }),
-  ];
+  ]);
   if (options.onRetry !== undefined) {
-    children.push(
-      el('button', {
-        className: 'button button-primary',
-        text: options.retryLabel ?? 'Try again',
-        attrs: { type: 'button', 'data-action': 'retry' },
-      }),
+    body.append(
+      el(
+        'button',
+        {
+          className: 'button button-primary',
+          attrs: { type: 'button', 'data-action': 'retry' },
+        },
+        [icon('RotateCcw'), options.retryLabel ?? 'Try again'],
+      ),
     );
   }
   const panel = el(
     'section',
     { className: 'state-panel state-panel-error', attrs: { role: 'alert' } },
-    children,
+    [
+      el('span', { className: 'state-panel-icon', attrs: { 'aria-hidden': 'true' } }, [
+        icon('CircleAlert'),
+      ]),
+      body,
+    ],
   );
   if (options.onRetry !== undefined) {
     const retry = options.onRetry;

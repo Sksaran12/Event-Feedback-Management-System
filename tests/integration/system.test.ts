@@ -74,4 +74,50 @@ describe('API smoke skeleton and health readiness', () => {
       .expect(413);
     expect(apiErrorSchema.parse(response.body).error.code).toBe('PAYLOAD_TOO_LARGE');
   });
+
+  it('sets safe baseline response headers on API responses', async () => {
+    const response = await request(createTestApp(fixture.db)).get('/api').expect(200);
+    expect(response.headers['x-content-type-options']).toBe('nosniff');
+    expect(response.headers['referrer-policy']).toBe('no-referrer');
+    expect(response.headers['x-frame-options']).toBe('DENY');
+    expect(response.headers['permissions-policy']).toBe('camera=(), microphone=(), geolocation=()');
+    const csp = String(response.headers['content-security-policy']);
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain("script-src 'self'");
+    expect(csp).toContain("connect-src 'self'");
+    expect(csp).not.toContain('ws:');
+    expect(response.headers['strict-transport-security']).toBeUndefined();
+
+    const devCsp = String(
+      (
+        await request(createTestApp(fixture.db, { nodeEnv: 'development' }))
+          .get('/api')
+          .expect(200)
+      ).headers['content-security-policy'],
+    );
+    expect(devCsp).toContain("connect-src 'self' ws: wss:");
+  });
+
+  it('hardens CSP in production and emits HSTS only on secure requests', async () => {
+    const app = createTestApp(fixture.db, { nodeEnv: 'production' });
+    const plain = await request(app).get('/api/health').expect(200);
+    expect(String(plain.headers['content-security-policy'])).toContain("connect-src 'self'");
+    expect(String(plain.headers['content-security-policy'])).not.toContain('ws:');
+    expect(plain.headers['strict-transport-security']).toBeUndefined();
+
+    // Express trusts the forwarded protocol only when explicitly configured by the deployment.
+    app.set('trust proxy', 1);
+    const secure = await request(app)
+      .get('/api/health')
+      .set('X-Forwarded-Proto', 'https')
+      .expect(200);
+    expect(secure.headers['strict-transport-security']).toBe('max-age=31536000; includeSubDomains');
+  });
+
+  it('applies security headers to canonical error responses too', async () => {
+    const response = await request(createTestApp(fixture.db)).get('/api/missing').expect(404);
+    expect(response.headers['x-content-type-options']).toBe('nosniff');
+    expect(response.headers['content-security-policy']).toContain("default-src 'self'");
+  });
 });

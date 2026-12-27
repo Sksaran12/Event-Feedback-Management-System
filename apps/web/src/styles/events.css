@@ -1,0 +1,215 @@
+/* ==========================================================================
+   Events page: image event cards, filters, empty state
+   ========================================================================== */
+
+.page-events {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.events-head .kicker {
+  margin-bottom: 0.7rem;
+}
+
+.events-note {
+  margin: 0 0 1.15rem;
+}
+
+.events-content > .state-panel,
+.events-content > .empty-state {
+  margin-top: 0.15rem;
+}
+
+.event-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.event-row {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.event-row:hover {
+  border-color: var(--brand-200);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+
+.event-cover {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--brand-50);
+}
+
+.event-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.event-row:hover .event-cover img {
+  transform: scale(1.04);
+}
+
+.event-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.34), transparent 46%);
+  pointer-events: none;
+}
+
+.event-when {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: calc(100% - 1.7rem);
+}
+
+.event-when .kicker {
+  margin: 0;
+  padding: 0.28rem 0.6rem;
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--brand-800);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  box-shadow: var(--shadow-xs);
+}
+
+.event-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.28rem 0.62rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 650;
+  line-height: 1.35;
+  box-shadow: var(--shadow-xs);
+}
+
+.event-date .icon {
+  color: var(--brand-600);
+  font-size: 0.95em;
+}
+
+.event-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.2rem 1.3rem 1.35rem;
+}
+
+.event-body h2 {
+  font-size: clamp(1.22rem, 1.8vw, 1.42rem);
+  letter-spacing: -0.024em;
+  line-height: 1.22;
+}
+
+.event-body p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.62;
+}
+
+.event-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.event-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--brand-100);
+  border-radius: 11px;
+  background: var(--brand-50);
+  color: var(--brand-700);
+  font-size: 0.89rem;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.event-action .icon {
+  transition: transform 160ms ease;
+}
+
+.event-action:hover {
+  border-color: var(--brand-600);
+  background: var(--brand-600);
+  color: #ffffff;
+}
+
+.event-action:hover .icon {
+  transform: translateX(2px);
+}
+
+.events-foot {
+  margin: 1.15rem 0 0;
+  padding: 0.95rem 1.15rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.89rem;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .event-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .event-body {
+    padding: 1.05rem 1.1rem 1.2rem;
+  }
+
+  .event-action {
+    width: 100%;
+  }
+
+  .events-foot {
+    padding: 0.85rem 0.95rem;
+  }
+}

@@ -35,6 +35,26 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+/**
+ * Starts background data loading for a freshly rendered page. On the first
+ * document load this waits for the `load` event so the static loading state
+ * paints first and API latency does not hold up page load; once loaded
+ * (client-side navigation, retries) the task starts synchronously.
+ */
+export function runAfterPageLoad(task: () => void): void {
+  if (document.readyState === 'complete') {
+    task();
+    return;
+  }
+  window.addEventListener(
+    'load',
+    () => {
+      task();
+    },
+    { once: true },
+  );
+}
+
 /** Focuses an element without throwing if it is missing from the DOM. */
 export function focusElementById(id: string): boolean {
   const target = document.getElementById(id);

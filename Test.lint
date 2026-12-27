@@ -70,7 +70,16 @@
       "phase": "G0",
       "command": "npm run test:integration",
       "required": true,
-      "expectedOutcome": "Exit 0; API integration tests pass (welcome/health, 404/400/413 envelopes, events, feedback submission/validation/throttle, review listing/filter/pagination/production 403, SQLite migrations/seeds/constraints/FK/restart persistence).",
+      "expectedOutcome": "Exit 0; API integration tests pass (welcome/health, 404/400/413 envelopes, security headers, structured log redaction, events, feedback submission/validation/throttle, review listing/filter/pagination/production 403, SQLite migrations/seeds/constraints/FK/restart persistence).",
+      "evidence": "docs/evidence/g5-acceptance-report.md"
+    },
+    {
+      "id": "G5-COVERAGE-01",
+      "category": "coverage",
+      "phase": "G5",
+      "command": "npm run test:coverage",
+      "required": true,
+      "expectedOutcome": "Exit 0; Vitest v8 coverage enforces >=80% lines/statements/functions across core contracts, validators, services, middleware, env, and persistence modules.",
       "evidence": "docs/evidence/g5-acceptance-report.md"
     },
     {
@@ -151,7 +160,7 @@
       "phase": "G5",
       "method": "Manual keyboard, focus, label, error announcement, contrast and reflow review recorded at docs/evidence/accessibility-manual-review.md",
       "requiredBefore": "G5 release candidate acceptance",
-      "status": "developer self-review recorded; screen-reader/independent audit not performed"
+      "status": "developer self-review recorded; reduced-motion and 200%-zoom checks automated; screen-reader/independent human audit not performed"
     },
     {
       "id": "OWNER-ACCESS-DECISION",

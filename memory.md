@@ -1,6 +1,6 @@
 # Project Memory
 
-> Durable, accurate project knowledge. Facts vs assumptions are marked. Last updated: 2026-12-25.
+> Durable, accurate project knowledge. Facts vs assumptions are marked. Last updated: 2026-12-27.
 
 ## Project snapshot
 
@@ -48,12 +48,31 @@
 - Repository scaffold, governance files, tooling, lockfile, runnable welcome/health skeleton,
   baseline tests/scripts; actual checks in `docs/SCAFFOLD_VALIDATION.md`.
 
-### Level 1 frontend (committed: `9fa56bb`, editorial redesign `323735e`)
+### Level 1 frontend (committed: `9fa56bb`, editorial redesign `323735e`, SaaS redesign 2026-12-25/26)
 
 - Hash-routed Home, Events, Feedback, Not-found pages with skip link, `aria-current` nav, route
-  announcer, focus management, client validation, error summary/inline errors, editorial
-  paper-form design. Evidence: `docs/evidence/g1-acceptance.md`. At L4 the client-only sample-data
-  module was removed and pages were wired to the real API.
+  announcer, focus management, client validation, error summary/inline errors. Evidence:
+  `docs/evidence/g1-acceptance.md`. At L4 the client-only sample-data module was removed and pages
+  were wired to the real API.
+- **Fact (owner-requested SaaS redesign, uncommitted working tree):** replaced the beige/serif
+  editorial theme with an Inter + indigo (`#4f46e5`) card-based event-tech SaaS UI across Home,
+  Events, Feedback, Review, Not-found, and the sticky shell. Added `@fontsource-variable/inter`
+  (5.3.2), `lucide` (1.96.0), four locally vendored Unsplash-licensed event photos
+  (`apps/web/public/images/events/`, credits in `references/event-image-credits.md`), and vanilla
+  TS motion helpers under `apps/web/src/components/{icons,blur-text,effects}.ts`. Styles split
+  into `apps/web/src/styles/{tokens,home,events,feedback,review,motion}.css` via `main.css`.
+  Redundant technical copy removed; demo and privacy disclosures retained. All IDs, routes,
+  labels, API calls, database schemas, validation, and behaviors preserved.
+- **Redesign gate rerun (2026-12-26, actual results):** format:check 0, lint 0, typecheck 0,
+  build 0, test:unit 83/83, test:integration 80/80, test:e2e 29/29, test:a11y 10/10,
+  security:audit 0 vulnerabilities, security:secrets 112 files / 0 findings,
+  validate:scaffold 160/160 all exit 0; `validate:release` remains exit 1 (expected, G6 blocked).
+  Visual self-review at 1280/320 found and fixed minor Events note/footer spacing and 320px hero
+  overlay crowding (`events.css`, `home.css`); full gate rerun (browser suites on isolated port
+  3013/temp DB because a separate session held port 3001) passed with no regressions.
+  Docs updated: `decision.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`,
+  `docs/evidence/g5-acceptance-report.md`, `docs/evidence/accessibility-manual-review.md`,
+  `references/framework-notes.md`.
 
 ### Levels 2–5 (implemented 2026-12-25; uncommitted at time of writing — see Git history)
 
@@ -142,6 +161,27 @@
   repo, not committed) at 1280/768/320 for Home, Events, Feedback, Review, plus 320 error state and
   1280 success state; developer visual review noted clean hierarchy/no clipping.
 
+### G6 preparation — owner-independent hardening (2026-12-27, uncommitted)
+
+- **Facts:** `apps/api/src/middleware/security-headers.ts` adds CSP (`default-src 'self'`,
+  `frame-ancestors 'none'`, `script-src 'self'`; `'unsafe-inline'` styles only for CSS custom
+  properties), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
+  `X-Frame-Options: DENY`, `Permissions-Policy`, and HSTS only when `req.secure`. Wired in
+  `apps/api/src/app.ts`; integration tests in `tests/integration/system.test.ts`.
+- **Facts:** Added `@vitest/coverage-v8@5.1.2`, `npm run test:coverage`, Vitest alias to contracts
+  TS source, and ≥80% lines/statements/functions thresholds on core modules (91.98% lines measured,
+  167 tests pass). Added `tests/integration/logging.test.ts` (structured logs, no feedback text or
+  database path leaked) and 2 a11y tests (`prefers-reduced-motion` emulation + 200%-zoom reflow).
+- **Facts:** Local SQLite backup/restore drill passed on a temp DB using compiled
+  `openDatabase`/`runMigrations`/`runSeeds` and `db.backup()`; evidence
+  `docs/evidence/backup-restore-drill.md` (explicitly local, not staging/production).
+- **Facts:** Governance/evidence updated (`Test.lint`, `standards.config`, `docs/TEST_PLAN.md`,
+  `docs/DEPLOYMENT.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `docs/evidence/*`,
+  `references/framework-notes.md`, `decision.md`). `validate:release` remains exit 1 (fail-closed)
+  because `docs/evidence/g6-owner-authorization.md` is intentionally absent.
+- **Assumption:** On Windows, `child.kill('SIGTERM')` terminates a spawned Node process without
+  running its SIGTERM handler, so the logging test does not assert the `shutdown_requested` line.
+
 ## Known conventions and constraints
 
 - Node pinned to `22.23.2` in `.node-version` and `package.json#engines`.
@@ -168,17 +208,23 @@
 - Independent human accessibility audit (screen reader, 200% zoom, full keyboard session) and
   independent security audit were **not** performed; only developer self-review + automated checks
   are recorded (`docs/evidence/accessibility-manual-review.md`, `security-review.md`).
-- Coverage instrumentation is not configured; ≥80% coverage target is unmeasured (disclosed gap).
+- Coverage target (≥80% lines/statements/functions on core modules) is now measured and enforced
+  (`npm run test:coverage`: 91.98% lines); browser DOM/fetch modules remain covered by Playwright
+  e2e rather than Vitest coverage.
 - Baseline secret scan is heuristic; no gitleaks/trufflehog/SAST/DAST; no remote CI executed.
-- Rate limiter is in-memory per process; no `trust proxy` config; no CSP/security headers
-  middleware beyond removing `X-Powered-By`.
+- Rate limiter is in-memory per process; no `trust proxy` config (platform/G6 review required).
+  Baseline security headers middleware is implemented; TLS termination remains a G6 item.
 - `npm run validate:release` fails closed (exit 1) until G6 evidence exists (expected).
 
 ## Next prioritized task
 
-- **Owner decision point (G5/G6):** review evidence in `docs/evidence/g5-acceptance-report.md`,
-  decide ADR-005 and ADR-007 in `decision.md`, then authorize one of: (a) local-only teaching demo
-  as-is, or (b) implement the approved reviewer access mechanism and production hardening (auth,
-  `trust proxy`, security headers, backups, staging smoke) before recording explicit
-  `AUTHORIZED` G6 release evidence and running `npm run validate:release`. Until then, do not
-  deploy, push, or expose the demo publicly.
+- **Owner decision point (G5/G6) — all owner-independent hardening is now done.** Review evidence
+  in `docs/evidence/g5-acceptance-report.md`, `security-review.md`,
+  `accessibility-manual-review.md`, and `backup-restore-drill.md`; decide ADR-005 (reviewer access,
+  privacy, retention) and ADR-007 (hosting, TLS/proxy, persistent disk, backup scheduling) in
+  `decision.md`; then either (a) accept the local-only teaching demo as-is, or (b) implement the
+  approved reviewer access mechanism and platform hardening, run a staging smoke + platform
+  backup/restore drill, record explicit `AUTHORIZED` in
+  `docs/evidence/g6-owner-authorization.md`, and pass `npm run validate:release`. Independent human
+  accessibility/security audits remain open. Until then, do not deploy, push, or expose the demo
+  publicly.

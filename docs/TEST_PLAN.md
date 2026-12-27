@@ -18,12 +18,16 @@ only recorded command results count.
 | Build/smoke | tsc, Vite 8, node | `apps/*` | `build`, `start`, production-like smoke | G0+ |
 | Database tooling | tsx CLIs + temp SQLite | `database/*` | `db:migrate`, `db:seed` | L3+ |
 | Security | npm audit, baseline secret scan | `scripts/secret-scan.mjs` | `security:audit`, `security:secrets` | G0+ |
+| Coverage | Vitest v8 coverage (`@vitest/coverage-v8` 5.1.2) | `vitest.config.ts` | `npm run test:coverage` | G5/G6 prep |
 | Manual | Self-review + checklists | `docs/evidence/*` | recorded at G5 | L5/G5 |
 
-Coverage target: ≥80% line coverage for core validators/services. Coverage instrumentation is not
-configured (no `@vitest/coverage-v8` dependency); test breadth is described below and the
-unmeasured-coverage gap is recorded as residual risk in the acceptance report rather than claimed
-as met.
+Coverage target: ≥80% line coverage for core validators/services. Instrumented with
+`@vitest/coverage-v8` and enforced by thresholds (`lines`, `statements`, `functions` ≥80%) on
+`packages/contracts/src`, `apps/api/src/{config,db,middleware,repositories,services}`, and
+`apps/web/src/features`. Browser DOM/fetch modules (`apps/web/src/lib/dom.ts`,
+`apps/web/src/services/api.ts`, pages, components) are exercised by Playwright e2e/a11y rather than
+Vitest. Measured result: **91.98% lines, 92.08% statements, 93.93% functions** (see
+`docs/evidence/g5-acceptance-report.md`).
 
 ## 2. G0 scaffold smoke tests (implemented, still passing)
 
@@ -35,6 +39,8 @@ as met.
 | G0-I03 | `tests/integration/system.test.ts` | Unknown `/api/*` → 404 canonical envelope with request id | Skeleton of FR-04/09 |
 | G0-I04 | `tests/integration/system.test.ts` | Malformed JSON → 400 `INVALID_JSON` | Skeleton of FR-09 |
 | G0-I05 | `tests/integration/system.test.ts` | >16kb JSON body → 413 `PAYLOAD_TOO_LARGE` | Skeleton of FR-09/11 |
+| G5-I01 | `tests/integration/system.test.ts` | Safe baseline headers (CSP, `nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`), dev/prod CSP split, conditional HSTS, headers on error envelopes | FR-11 |
+| G5-I02 | `tests/integration/logging.test.ts` | Spawned server logs structured JSON metadata only; submitted feedback sentinel and error codes/paths absent from logs | FR-11 |
 | G0-E01 | `tests/e2e/smoke.spec.ts` | Shell page loads, shows API connected + health ready | Skeleton only |
 | G0-E02 | `tests/e2e/smoke.spec.ts` | Skip link receives focus and moves focus to `main` | Keyboard foundation |
 | G0-A01 | `tests/accessibility/smoke.spec.ts` | Axe-core scan of shell page reports zero violations | A11y foundation |
@@ -91,6 +97,7 @@ as met.
 | Test ID | File | Scanned states | FR |
 |---|---|---|---|
 | L4-A01–A08 | `tests/accessibility/pages.spec.ts` | Home (after API resolves); Events list, error and empty states; Feedback initial + client validation error; Feedback pending + success receipt; Feedback events-load failure + submit network failure; Review list with saved feedback, error and empty states; Not-found page | FR-10 |
+| G5-A01–A02 | `tests/accessibility/pages.spec.ts` | `prefers-reduced-motion: reduce` emulation disables decorative animations with zero axe violations; 200% zoom equivalent viewport (640×360 @2x) reflows without horizontal overflow or axe violations on all core routes | FR-10 |
 
 ## 4. Security test cases and status
 
@@ -108,14 +115,21 @@ as met.
 - Error redaction: **covered** for canonical envelopes (no stack/SQL/path in integration tests);
   log content reviewed by self-review (`docs/evidence/security-review.md`) — raw comments are not
   logged by the API code.
-- Dependency audit and secret scan gates: **pass** (`found 0 vulnerabilities`; 102 text files
-  inspected, 0 findings, heuristic baseline only).
+- Safe HTTP response headers: **covered** by `tests/integration/system.test.ts` (CSP with
+  `default-src 'self'`, `frame-ancestors 'none'`, no inline scripts; `nosniff`, `no-referrer`,
+  `X-Frame-Options: DENY`, `Permissions-Policy`; conditional HSTS only on secure requests).
+- Log redaction: **covered** by `tests/integration/logging.test.ts` (sentinel feedback comment,
+  error codes, and database path absent from captured stdout/stderr; all lines valid structured
+  JSON).
+- Dependency audit and secret scan gates: **pass** (`found 0 vulnerabilities`; heuristic baseline
+  secret scan only).
 - Reviewer access control beyond production fail-closed / local demo: **not implemented** —
   blocked on owner decision ADR-005; production exposure prohibited.
 
 ## 5. Accessibility test approach
 
-- Automated: axe-core scans across all core pages and key states listed above (`npm run test:a11y`);
+- Automated: axe-core scans across all core pages and key states listed above (`npm run test:a11y`),
+  plus `prefers-reduced-motion: reduce` emulation and 200%-zoom equivalent viewport reflow checks;
   zero violations observed in executed scans. Automated scans are necessary but not sufficient.
 - Manual/self-review (developer, not independent): recorded in
   `docs/evidence/accessibility-manual-review.md` — keyboard traversal, skip link, focus

@@ -36,6 +36,9 @@ All versions below were resolved locally by npm on 2026-12-25 and recorded in `p
 | `concurrently` | 10.1.0 | root (dev) | Runs API and web dev servers together |
 | `better-sqlite3` | 13.2.0 | api | Synchronous SQLite driver (L3 persistence, migrations, seeds) |
 | `@types/better-sqlite3` | 9.6.0 | api (dev) | TypeScript typings for `better-sqlite3` |
+| `@vitest/coverage-v8` | 5.1.2 | root (dev) | Vitest v8 line/statement/function coverage with ≥80% thresholds on core modules |
+| `lucide` | 1.96.0 | web | Local Lucide SVG icons (tree-shaken `createElement` imports; bundled, no CDN) |
+| `@fontsource-variable/inter` | 5.3.2 | web | Locally bundled Inter Variable webfont (`woff2` assets, no external font host) |
 
 ## Stack notes relevant to implementation
 
@@ -70,5 +73,17 @@ All versions below were resolved locally by npm on 2026-12-25 and recorded in `p
   `/api/events`, `/api/feedback` routers (feedback POST throttle in front of validation/write) →
   static web assets from `apps/web/dist` when present → `/api` 404 handler → central error handler.
   `x-powered-by` is disabled. `GET /api/feedback` returns 403 when `NODE_ENV=production`.
+- **Frontend design system (2026-12-25 redesign):** `apps/web/src/styles/main.css` is a small
+  `@import` entry point for `tokens.css` (tokens, shell, nav, buttons, state/empty panels, footer),
+  `home.css`, `events.css`, `feedback.css`, `review.css`, and `motion.css`. Inter Variable is
+  imported at the top of `apps/web/src/main.ts` so Vite fingerprints and bundles the `woff2`
+  files. Icons use `lucide`'s `createElement` in `apps/web/src/components/icons.ts` (rendered
+  `aria-hidden="true"`, `focusable="false"`). Motion helpers live in
+  `apps/web/src/components/effects.ts` (pointer spotlight via CSS custom properties, one-shot
+  IntersectionObserver reveal, `MutationObserver` for async-rendered nodes) and
+  `apps/web/src/components/blur-text.ts` (word-stagger heading). Animations use only
+  transform/filter/background so text contrast is never lowered mid-animation, and
+  `prefers-reduced-motion: reduce` disables them. Photos under `apps/web/public/images/events/`
+  are local Unsplash-licensed copies (see `references/event-image-credits.md`).
 - **CI:** `.github/workflows/ci.yml` is a proposed workflow using `actions/checkout@v4` and
   `actions/setup-node@v4`; it has not executed remotely because no GitHub remote is authorized yet.

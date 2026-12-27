@@ -217,3 +217,52 @@ test.describe('Level 4 accessibility scans', () => {
     await expectNoAxeViolations(page);
   });
 });
+
+test.describe('Reduced motion and zoom/reflow', () => {
+  test('prefers-reduced-motion disables decorative animations and keeps pages accessible', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#/home');
+    await expect(page.locator('#api-status')).toContainText('API connected');
+    const animations = await page.evaluate(() => {
+      const blob = document.querySelector('.aurora-blob');
+      const word = document.querySelector('.blur-word');
+      const float = document.querySelector('.hero-float');
+      return {
+        blob: blob === null ? null : getComputedStyle(blob).animationName,
+        word: word === null ? null : getComputedStyle(word).animationName,
+        float: float === null ? null : getComputedStyle(float).animationName,
+      };
+    });
+    expect(animations).toEqual({ blob: 'none', word: 'none', float: 'none' });
+    await expectNoAxeViolations(page);
+
+    await page.goto('/#/events');
+    await expect(page.locator('article.event-row')).toHaveCount(4);
+    await expectNoAxeViolations(page);
+  });
+
+  test('200% zoom equivalent viewport reflows without overflow or axe violations', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 640, height: 360 },
+      deviceScaleFactor: 2,
+    });
+    const page = await context.newPage();
+    try {
+      for (const route of ['#/home', '#/events', '#/feedback', '#/review', '#/missing-page']) {
+        await page.goto(`/${route}`);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow, `${route} overflow at 200% zoom`).toBeLessThanOrEqual(0);
+        await expectNoAxeViolations(page);
+      }
+    } finally {
+      await context.close();
+    }
+  });
+});

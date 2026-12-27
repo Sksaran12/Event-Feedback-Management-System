@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4f46e5" />
     <meta
       name="description"
       content="Event Feedback Management System — collect attendee feedback for events and review responses."
@@ -11,10 +12,12 @@
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
-    <header class="masthead">
-      <div class="masthead-inner">
+    <header class="site-header">
+      <div class="site-header-inner">
         <a class="brand" href="#/home">
-          <span class="brand-mark" aria-hidden="true">EF</span>
+          <span class="brand-mark" aria-hidden="true">
+            <span data-lucide="CalendarHeart" class="icon"></span>
+          </span>
           <span class="brand-text">
             <span class="brand-name">Event Feedback</span>
             <span class="brand-sub">Management System</span>
@@ -22,10 +25,30 @@
         </a>
         <nav class="primary-nav" aria-label="Primary">
           <ul class="nav-list">
-            <li><a class="nav-link" href="#/home" data-route="home">Home</a></li>
-            <li><a class="nav-link" href="#/events" data-route="events">Events</a></li>
-            <li><a class="nav-link" href="#/feedback" data-route="feedback">Feedback</a></li>
-            <li><a class="nav-link" href="#/review" data-route="review">Review</a></li>
+            <li>
+              <a class="nav-link" href="#/home" data-route="home">
+                <span data-lucide="House" class="icon nav-icon"></span>
+                <span>Home</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#/events" data-route="events">
+                <span data-lucide="CalendarDays" class="icon nav-icon"></span>
+                <span>Events</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#/feedback" data-route="feedback">
+                <span data-lucide="MessageSquarePlus" class="icon nav-icon"></span>
+                <span>Feedback</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#/review" data-route="review">
+                <span data-lucide="ListChecks" class="icon nav-icon"></span>
+                <span>Review</span>
+              </a>
+            </li>
           </ul>
         </nav>
       </div>
@@ -45,10 +68,18 @@
         </p>
       </noscript>
     </main>
-    <footer class="colophon">
-      <div class="colophon-inner">
-        <p class="colophon-title">Event Feedback Management System</p>
-        <p class="colophon-note">Teaching project · Fictional sample events · Local demo</p>
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <div class="footer-brand">
+          <span class="footer-mark" aria-hidden="true">
+            <span data-lucide="CalendarHeart" class="icon"></span>
+          </span>
+          <div>
+            <p class="footer-title">Event Feedback Management System</p>
+            <p class="footer-note">Teaching project · Fictional sample events · Local demo</p>
+          </div>
+        </div>
+        <p class="footer-meta">Local demo build · Review access control pending owner decision</p>
       </div>
     </footer>
     <script type="module" src="/src/main.ts"></script>

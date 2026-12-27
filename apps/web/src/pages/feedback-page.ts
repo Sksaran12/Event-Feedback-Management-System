@@ -6,13 +6,14 @@ import {
   type FeedbackReceipt,
   type Rating,
 } from '@event-feedback/contracts';
+import { icon, type IconName } from '../components/icons';
 import { focusPanelHeading, renderErrorPanel, renderLoadingPanel } from '../components/states';
 import {
   validateFeedbackDraft,
   type FeedbackDraft,
   type FeedbackFieldErrors,
 } from '../features/feedback/validation';
-import { el, focusElementById, type Child } from '../lib/dom';
+import { el, focusElementById, runAfterPageLoad, type Child } from '../lib/dom';
 import { formatEventDate, formatSubmittedAt } from '../lib/format';
 import { buildReviewHash } from '../router';
 import { ApiError, createFeedback, errorMessage, fetchEvents } from '../services/api';
@@ -30,15 +31,14 @@ const FIELD_FOCUS_IDS: Readonly<Record<FieldKey, string>> = {
 const SUBMIT_LABEL = 'Send feedback';
 const SUBMIT_PENDING_LABEL = 'Sending feedback…';
 
-function fieldLabel(number: string, text: string): Child[] {
-  return [
-    el('span', { className: 'field-no', text: number, attrs: { 'aria-hidden': 'true' } }),
-    document.createTextNode(text),
-  ];
-}
-
-function renderBriefItem(term: string, detail: string): HTMLElement {
-  return el('li', {}, [el('strong', { text: term }), el('span', { text: detail })]);
+function renderBriefItem(iconName: IconName, term: string, detail: string): HTMLElement {
+  return el('li', {}, [
+    el('span', { className: 'brief-icon', attrs: { 'aria-hidden': 'true' } }, [icon(iconName)]),
+    el('span', { className: 'brief-text' }, [
+      el('strong', { text: term }),
+      el('span', { text: detail }),
+    ]),
+  ]);
 }
 
 function ratingLabel(rating: number): string {
@@ -170,7 +170,7 @@ function buildFeedbackForm(events: readonly Event[], initialEventId: string): HT
       },
     },
     [
-      el('legend', {}, fieldLabel('02', 'Rating')),
+      el('legend', { text: 'Rating' }),
       el('p', {
         className: 'hint',
         text: 'Choose a score from 1 (Poor) to 5 (Excellent).',
@@ -210,16 +210,22 @@ function buildFeedbackForm(events: readonly Event[], initialEventId: string): HT
   };
 
   // Actions.
-  const submitButton = el('button', {
-    className: 'button button-primary',
-    text: SUBMIT_LABEL,
-    attrs: { type: 'submit', id: 'feedback-submit' },
-  });
-  const resetButton = el('button', {
-    className: 'button button-quiet',
-    text: 'Clear form',
-    attrs: { type: 'button', id: 'feedback-reset' },
-  });
+  const submitButton = el(
+    'button',
+    {
+      className: 'button button-primary',
+      attrs: { type: 'submit', id: 'feedback-submit' },
+    },
+    [icon('Send'), SUBMIT_LABEL],
+  );
+  const resetButton = el(
+    'button',
+    {
+      className: 'button button-quiet',
+      attrs: { type: 'button', id: 'feedback-reset' },
+    },
+    [icon('RotateCcw'), 'Clear form'],
+  );
 
   const form = el(
     'form',
@@ -238,7 +244,7 @@ function buildFeedbackForm(events: readonly Event[], initialEventId: string): HT
         el('span', { text: 'All fields are required' }),
       ]),
       el('div', { className: 'form-field' }, [
-        el('label', { attrs: { for: 'feedback-event' } }, fieldLabel('01', 'Event')),
+        el('label', { text: 'Event', attrs: { for: 'feedback-event' } }),
         el('p', {
           className: 'hint',
           text: 'Choose the event you attended.',
@@ -249,9 +255,9 @@ function buildFeedbackForm(events: readonly Event[], initialEventId: string): HT
       ]),
       ratingFieldset,
       el('div', { className: 'form-field' }, [
-        el('label', { attrs: { for: 'feedback-comment' } }, fieldLabel('03', 'Comment')),
+        el('label', { text: 'Comment', attrs: { for: 'feedback-comment' } }),
         el('p', { className: 'hint', attrs: { id: 'feedback-comment-hint' } }, [
-          'Required. Enter 1 to 1,000 characters; leading and trailing spaces are removed. ',
+          'Required. 1 to 1,000 characters; leading and trailing spaces are trimmed. ',
           commentCount,
         ]),
         commentInput,
@@ -301,7 +307,7 @@ function buildFeedbackForm(events: readonly Event[], initialEventId: string): HT
     for (const radio of ratingInputs) {
       radio.disabled = next;
     }
-    submitButton.textContent = next ? SUBMIT_PENDING_LABEL : SUBMIT_LABEL;
+    submitButton.replaceChildren(icon('Send'), next ? SUBMIT_PENDING_LABEL : SUBMIT_LABEL);
     form.setAttribute('aria-busy', next ? 'true' : 'false');
   }
 
@@ -356,11 +362,16 @@ function buildFeedbackForm(events: readonly Event[], initialEventId: string): HT
         },
       },
       [
-        el('h2', {
-          text: 'There is a problem with your feedback',
-          attrs: { id: 'feedback-error-summary-title' },
-        }),
-        el('ul', { className: 'error-summary-list' }, items),
+        el('span', { className: 'error-summary-icon', attrs: { 'aria-hidden': 'true' } }, [
+          icon('CircleAlert'),
+        ]),
+        el('div', { className: 'error-summary-body' }, [
+          el('h2', {
+            text: 'There is a problem with your feedback',
+            attrs: { id: 'feedback-error-summary-title' },
+          }),
+          el('ul', { className: 'error-summary-list' }, items),
+        ]),
       ],
     );
     messages.replaceChildren(summary);
@@ -368,11 +379,14 @@ function buildFeedbackForm(events: readonly Event[], initialEventId: string): HT
   }
 
   function showSubmitError(message: string): void {
-    const retryButton = el('button', {
-      className: 'button button-primary',
-      text: 'Try again',
-      attrs: { type: 'button', id: 'feedback-retry' },
-    });
+    const retryButton = el(
+      'button',
+      {
+        className: 'button button-primary',
+        attrs: { type: 'button', id: 'feedback-retry' },
+      },
+      [icon('RotateCcw'), 'Try again'],
+    );
     const panel = el(
       'div',
       {
@@ -385,12 +399,17 @@ function buildFeedbackForm(events: readonly Event[], initialEventId: string): HT
         },
       },
       [
-        el('h2', {
-          text: 'We could not save your feedback',
-          attrs: { id: 'feedback-submit-error-title' },
-        }),
-        el('p', { className: 'error-summary-text', text: message }),
-        retryButton,
+        el('span', { className: 'error-summary-icon', attrs: { 'aria-hidden': 'true' } }, [
+          icon('CircleAlert'),
+        ]),
+        el('div', { className: 'error-summary-body' }, [
+          el('h2', {
+            text: 'We could not save your feedback',
+            attrs: { id: 'feedback-submit-error-title' },
+          }),
+          el('p', { className: 'error-summary-text', text: message }),
+          retryButton,
+        ]),
       ],
     );
     retryButton.addEventListener('click', () => {
@@ -409,16 +428,22 @@ function buildFeedbackForm(events: readonly Event[], initialEventId: string): HT
 
   function showSuccess(receipt: FeedbackReceipt): HTMLElement {
     const eventTitle = findEventTitle(events, receipt.eventId);
-    const reviewLink = el('a', {
-      className: 'button button-quiet',
-      text: 'Review feedback for this event',
-      attrs: { href: buildReviewHash(receipt.eventId), id: 'feedback-success-review' },
-    });
-    const anotherButton = el('button', {
-      className: 'button button-quiet',
-      text: 'Write another response',
-      attrs: { type: 'button', id: 'feedback-another' },
-    });
+    const reviewLink = el(
+      'a',
+      {
+        className: 'button button-primary',
+        attrs: { href: buildReviewHash(receipt.eventId), id: 'feedback-success-review' },
+      },
+      [icon('ArrowRight'), 'Review feedback for this event'],
+    );
+    const anotherButton = el(
+      'button',
+      {
+        className: 'button button-quiet',
+        attrs: { type: 'button', id: 'feedback-another' },
+      },
+      [icon('MessageSquarePlus'), 'Write another response'],
+    );
     anotherButton.addEventListener('click', () => {
       eventSelect.focus();
     });
@@ -457,11 +482,14 @@ function buildFeedbackForm(events: readonly Event[], initialEventId: string): HT
         ]),
         el('div', { className: 'button-row success-actions' }, [
           reviewLink,
-          el('a', {
-            className: 'button button-quiet',
-            text: 'Review all feedback',
-            attrs: { href: '#/review' },
-          }),
+          el(
+            'a',
+            {
+              className: 'button button-quiet',
+              attrs: { href: '#/review' },
+            },
+            [icon('ListChecks'), 'Review all feedback'],
+          ),
           anotherButton,
         ]),
       ],
@@ -593,14 +621,15 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
           }),
           el('p', {
             className: 'lead',
-            text: 'Choose an event, rate it from 1 to 5, and tell us what stood out. Your answers are checked here and then saved by the feedback API.',
+            text: 'Tell us how the event went — pick an event, rate it from 1 to 5 and leave a comment.',
           }),
           el('div', { className: 'feedback-brief' }, [
             el('h2', { text: 'Before you start' }),
             el('ul', { className: 'brief-list' }, [
-              renderBriefItem('Event', 'Pick one from the stored sample list.'),
-              renderBriefItem('Rating', 'A score from 1 (poor) to 5 (excellent).'),
+              renderBriefItem('CalendarDays', 'Event', 'Pick one from the stored sample list.'),
+              renderBriefItem('Star', 'Rating', 'A score from 1 (poor) to 5 (excellent).'),
               renderBriefItem(
+                'MessageSquareText',
                 'Comment',
                 '1 to 1,000 characters; spaces at either end are trimmed.',
               ),
@@ -648,6 +677,8 @@ export function renderFeedbackPage(initialEventId = ''): HTMLElement {
     }
   }
 
-  void loadForm(false);
+  runAfterPageLoad(() => {
+    void loadForm(false);
+  });
   return page;
 }

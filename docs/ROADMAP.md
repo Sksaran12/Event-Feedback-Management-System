@@ -49,7 +49,10 @@ BLOCKED on owner decisions ADR-005 (review access/privacy/retention) and ADR-007
 
 At L1 the pages used synthetic client-only sample data and a preview-only submit. At L4
 `apps/web/src/data/sample-events.ts` was removed; Events/Feedback/Review now use the API and SQLite
-database. The L1 history remains in Git commits `9fa56bb` and `323735e`.
+database. The L1 history remains in Git commits `9fa56bb` and `323735e`. On 2026-12-25 the owner
+requested a modern event-tech SaaS redesign; the editorial theme was replaced across Home, Events,
+Feedback, and Review with Inter typography, indigo accents, cards, Lucide icons, and locally
+vendored event photos (recorded in `decision.md` and `references/event-image-credits.md`).
 
 ## L2 / G2 — Backend setup (IMPLEMENTED)
 
@@ -107,11 +110,21 @@ documentation.
 
 | Task ID | Description | Owner role | Status | Acceptance evidence |
 |---|---|---|---|---|
-| L5-T01 | UI polish, responsive refinement, empty/loading/error visuals | UI/UX & Accessibility Engineer | IMPLEMENTED | `apps/web/src/styles/main.css`; editor screenshots (temp dir, not committed); `docs/evidence/g5-acceptance-report.md` §UI |
-| L5-T02 | Accessibility review (keyboard, focus, contrast, zoom/reflow) | UI/UX & Accessibility Engineer | IMPLEMENTED as developer self-review; human audit NOT done | `docs/evidence/accessibility-manual-review.md` |
-| L5-T03 | Security review, threat model validation, dependency/secret scans | QA/Security/Release Engineer | IMPLEMENTED as developer self-review | `docs/evidence/security-review.md` |
-| L5-T04 | Production-like build/start smoke and FR-01–FR-11 acceptance report | QA/Security/Release Engineer | IMPLEMENTED | `docs/evidence/deployment-smoke-test.md` (local production-like only); `docs/evidence/g5-acceptance-report.md` |
+| L5-T01 | UI polish, responsive refinement, empty/loading/error visuals | UI/UX & Accessibility Engineer | IMPLEMENTED | `apps/web/src/styles/*.css`; SaaS redesign verified at 320/768/1280 (temp screenshots, not committed); `docs/evidence/g5-acceptance-report.md` §3 |
+| L5-T02 | Accessibility review (keyboard, focus, contrast, reduced motion, zoom/reflow) | UI/UX & Accessibility Engineer | IMPLEMENTED as developer self-review + automated reduced-motion/200%-zoom checks; independent human audit NOT done | `docs/evidence/accessibility-manual-review.md`, `tests/accessibility/pages.spec.ts` |
+| L5-T03 | Security review, threat model validation, security headers, log redaction, coverage, dependency/secret scans | QA/Security/Release Engineer | IMPLEMENTED as developer self-review | `docs/evidence/security-review.md`, `npm run test:coverage` |
+| L5-T04 | Production-like build/start smoke, local backup/restore drill, FR-01–FR-11 acceptance report | QA/Security/Release Engineer | IMPLEMENTED (local only) | `docs/evidence/deployment-smoke-test.md`, `docs/evidence/backup-restore-drill.md`, `docs/evidence/g5-acceptance-report.md` |
 | G5 | Gate review: release candidate acceptance | QA/Security/Release Engineer | IMPLEMENTED (self-review) — independent audits and owner acceptance NOT recorded | Evidence bundle G5 present; `validate:release` still fails on missing G6 artifacts |
+
+### G6 preparation completed locally (2026-12-27, owner-independent work)
+
+- Security response headers middleware + integration tests (`apps/api/src/middleware/security-headers.ts`,
+  `tests/integration/system.test.ts`).
+- Vitest v8 coverage instrumentation with ≥80% thresholds (`npm run test:coverage`: 91.98% lines
+  on core modules).
+- Automated log-redaction test (`tests/integration/logging.test.ts`).
+- Automated `prefers-reduced-motion` and 200%-zoom reflow checks (`tests/accessibility/pages.spec.ts`).
+- Local SQLite backup/restore drill (`docs/evidence/backup-restore-drill.md`; local temp DB only).
 
 ## G6 — Authorized release (BLOCKED)
 

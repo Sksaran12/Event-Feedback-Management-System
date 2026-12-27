@@ -32,7 +32,7 @@ validation hints and response/error validation).
 
 | Path | Responsibility | Current state |
 |---|---|---|
-| `apps/web` | Vite 8 + vanilla TypeScript + semantic HTML/CSS. Pages, router, API client, states, styles. | L4/L5: hash routes Home, Events, Feedback, Review, Not found; real API integration (loading/error/retry/empty/success/pending states); shared validation; safe DOM rendering; responsive editorial UI. |
+| `apps/web` | Vite 8 + vanilla TypeScript + semantic HTML/CSS. Pages, router, API client, states, styles. | L4/L5: hash routes Home, Events, Feedback, Review, Not found; real API integration (loading/error/retry/empty/success/pending states); shared validation; safe DOM rendering; responsive Inter + indigo card-based SaaS UI with bundled webfont/icons and local event imagery. |
 | `apps/api` | Express 5 + TypeScript API. Config, middleware, routes, services, repositories, SQLite db/migrations/seeds. | `GET /api`, `GET /api/health` (DB-aware 200/503), `GET /api/events`, `POST /api/feedback` (201/400/404/413/429), `GET /api/feedback` (paginated/filtered; 403 fail-closed in production), static built web assets, canonical error envelope, graceful shutdown. |
 | `packages/contracts` | Shared Zod schemas/types (`@event-feedback/contracts`). | Welcome/health/error, events, feedback submission, receipt, list item, pagination, query schemas, limits/messages, `toFieldErrors`. |
 | `database` | Versioned SQL migrations and deterministic seeds. | `0001_create_events.sql`, `0002_create_feedback.sql`, `seeds/events.json` (4 fictional events). |
@@ -44,7 +44,9 @@ validation hints and response/error validation).
 
 1. Browser calls `/api/*` (through Vite proxy on 5173 in dev, or same origin on 3001 in
    production-like mode).
-2. `requestIdMiddleware` assigns a UUID to `req.requestId` and sets `X-Request-Id`.
+2. `securityHeadersMiddleware` sets baseline response headers (CSP, `nosniff`, `Referrer-Policy`,
+   `X-Frame-Options`, `Permissions-Policy`, conditional HSTS); `requestIdMiddleware` assigns a UUID
+   to `req.requestId` and sets `X-Request-Id`.
 3. `express.json({ limit: '16kb' })` parses JSON bodies; malformed/oversized bodies go to the
    central error handler (`INVALID_JSON` 400 / `PAYLOAD_TOO_LARGE` 413).
 4. `GET /api` and `GET /api/health` (`systemRouter`) return contract-parsed payloads; health runs a

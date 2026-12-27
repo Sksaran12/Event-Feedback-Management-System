@@ -180,7 +180,8 @@ test.describe('review page', () => {
         await route.continue();
         return;
       }
-      await new Promise((resolve) => setTimeout(resolve, 200));
+      // Keep the first request in flight long enough to assert the loading state reliably.
+      await new Promise((resolve) => setTimeout(resolve, 700));
       if (failNext) {
         failNext = false;
         await route.fulfill({

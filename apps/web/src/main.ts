@@ -1,4 +1,7 @@
+import '@fontsource-variable/inter';
 import './styles/main.css';
+import { startEffectsObserver } from './components/effects';
+import { hydrateStaticIcons } from './components/icons';
 import { parseRoute, ROUTE_TITLES, type AppRoute, type RouteName } from './router';
 import { renderEventsPage } from './pages/events-page';
 import { renderFeedbackPage } from './pages/feedback-page';
@@ -44,6 +47,9 @@ function updateActiveNav(routeName: RouteName): void {
     }
   }
 }
+
+hydrateStaticIcons(document);
+startEffectsObserver();
 
 let isInitialRender = true;
 

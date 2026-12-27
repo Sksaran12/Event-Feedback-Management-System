@@ -1,0 +1,244 @@
+/* ==========================================================================
+   Review page: filter toolbar, feedback cards, pagination, empty states
+   ========================================================================== */
+
+.page-review {
+  display: flex;
+  flex-direction: column;
+}
+
+.review-note {
+  margin-top: 1rem;
+}
+
+.review-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.85rem 2rem;
+  margin-top: 1.25rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.review-filters {
+  flex: 1 1 16rem;
+  max-width: 24rem;
+}
+
+.review-filter {
+  gap: 0.3rem;
+}
+
+.review-filter label {
+  font-size: 0.86rem;
+}
+
+.review-count {
+  margin: 0;
+  padding-bottom: 0.55rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-content {
+  margin-top: 1.25rem;
+}
+
+.review-content > .state-panel,
+.review-content > .empty-state {
+  margin-top: 0;
+}
+
+.feedback-list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feedback-entry {
+  min-width: 0;
+}
+
+.feedback-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.45rem 1.25rem;
+  padding: 1.25rem 1.35rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.feedback-card:hover {
+  border-color: var(--brand-200);
+  box-shadow: var(--shadow-sm);
+}
+
+.feedback-card-head {
+  grid-column: 1;
+  min-width: 0;
+}
+
+.feedback-card-head .kicker {
+  display: block;
+  margin: 0 0 0.35rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--brand-700);
+  font-size: 0.69rem;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.feedback-card-head h2 {
+  margin: 0;
+  font-size: clamp(1.15rem, 1.8vw, 1.36rem);
+  letter-spacing: -0.022em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.feedback-rating {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--brand-100);
+  border-radius: var(--radius-pill);
+  background: var(--brand-50);
+  color: var(--brand-800);
+  font-size: 0.83rem;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.feedback-rating strong {
+  color: var(--brand-700);
+  font-weight: 750;
+}
+
+.feedback-comment {
+  grid-column: 1 / -1;
+  margin: 0.35rem 0 0;
+  color: var(--text);
+  font-size: 0.97rem;
+  line-height: 1.68;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.feedback-meta {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.79rem;
+  line-height: 1.45;
+}
+
+.feedback-meta .icon {
+  color: var(--brand-500);
+}
+
+.review-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  padding-block: 1.35rem 0.25rem;
+}
+
+.review-end {
+  margin: 0;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.inline-error {
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--error-border);
+  border-left: 4px solid var(--error);
+  border-radius: var(--radius-sm);
+  background: var(--error-bg);
+  color: var(--error);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.inline-error:focus {
+  outline: 3px solid var(--brand-600);
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .review-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  .review-filters {
+    flex-basis: auto;
+    max-width: none;
+  }
+
+  .review-count {
+    padding-bottom: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .feedback-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 1.1rem 1.15rem;
+  }
+
+  .feedback-rating {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+  }
+
+  .feedback-comment,
+  .feedback-meta {
+    grid-column: 1;
+  }
+
+  .feedback-comment {
+    margin-top: 0.15rem;
+  }
+
+  .review-footer .button {
+    width: 100%;
+  }
+}

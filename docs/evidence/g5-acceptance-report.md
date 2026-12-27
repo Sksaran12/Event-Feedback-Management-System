@@ -24,9 +24,10 @@ All commands were run from the repository root with Node 22.23.2 / npm 11.6.2; `
 | G5-03 | `npm run typecheck` | 0 | `tsc --noEmit` passes for contracts, API, web (strict) |
 | G5-04 | `npm run build` | 0 | contracts + API `tsc`; Vite production build emitted `apps/web/dist` |
 | G5-05 | `npm run test:unit` | 0 | Vitest 5.1.2: 5 files, 83/83 tests passed |
-| G5-06 | `npm run test:integration` | 0 | Vitest: 4 files, 80/80 tests passed |
+| G5-06 | `npm run test:integration` | 0 | Vitest: 5 files, 84/84 tests passed (added security headers + log redaction) |
 | G5-07 | `npm run test:e2e` | 0 | Playwright 1.66.1: 29/29 tests passed against built app + fresh temp SQLite DB |
-| G5-08 | `npm run test:a11y` | 0 | Playwright + axe-core 4.14.1: 10/10 tests passed, zero automatically detectable violations |
+| G5-08 | `npm run test:a11y` | 0 | Playwright + axe-core 4.14.1: 12/12 tests passed, zero automatically detectable violations (incl. reduced motion + 200% zoom) |
+| G5-15 | `npm run test:coverage` | 0 | Vitest v8: 91.98% lines, 92.08% statements, 93.93% functions; ≥80% thresholds enforced on core modules |
 | G5-09 | `npm run security:audit` | 0 | `found 0 vulnerabilities` |
 | G5-10 | `npm run security:secrets` | 0 | Baseline secret scan passed, 0 findings (file count updated after final doc pass — see §6) |
 | G5-11 | `npm run validate:scaffold` | 0 | Scaffold validation passed (counts noted in §6 after final doc pass) |
@@ -53,16 +54,26 @@ available for both Playwright suites (exit 0, 39 browser tests total).
 | FR-10 | Responsive 320/tablet/desktop; WCAG 2.2 AA target; keyboard/focus/labels/errors/contrast/reduced-motion | `styles/main.css`, semantic markup, safe DOM | `tests/e2e/feedback.spec.ts` (overflow at 320/768/1280, 320 states); `tests/e2e/review.spec.ts` (320 long comments); `tests/accessibility/*.spec.ts` (10 axe scans); developer self-review in `accessibility-manual-review.md` | Implemented; automated + self-review only (independent human audit NOT done) |
 | FR-11 | No public exposure before decisions; production review fails closed; release check fails closed without evidence | `routes/feedback.ts` production 403; no deploy/push; `scripts/release-check.mjs` | `tests/integration/feedback.test.ts` (403); `g5` production-like smoke 403; `npm run validate:release` exit 1 (missing `g6-owner-authorization.md`); `security-review.md` | Implemented gate controls; G6 blocked |
 
-## 3. UI polish review (L5-T01)
+## 3. UI polish review (L5-T01; SaaS redesign 2026-12-25)
 
-- Editorial paper-form design retained and extended for new states: disabled controls, pending
-  notice, success receipt panel (sage wash), error summary/inline errors (error wash), loading
-  spinner, focused state panels, review cards with response kicker, rating label, and UTC time.
+- Replaced the earlier editorial paper-form theme with a modern event-tech SaaS interface:
+  Inter Variable typography, indigo (`#4f46e5`) primary palette, responsive card layouts, subtle
+  shadows, Lucide icons, locally vendored Unsplash-licensed event photos
+  (`references/event-image-credits.md`), and reduced-motion-safe micro-interactions (aurora hero,
+  blur-in heading, pointer spotlight, one-shot scroll reveal). Redundant technical explanations
+  were removed from user-facing pages while retaining demo and privacy disclosures.
+- Consistent state styling across Home, Events, Feedback, and Review: disabled controls, pending
+  notice, focused success receipt, error summary/inline errors, loading spinner, focused error
+  panels, image event cards, and feedback cards with rating badge and UTC time.
 - Screenshots captured with Playwright outside the repository at
   `C:\Users\manda\AppData\Local\Temp\efms-screenshots` (not committed) for Home, Events, Feedback,
   Review at 1280×900 and 320×800, plus 1280 success receipt and 320 error summary; all viewed by
-  the agent. Observed: clear hierarchy, readable serif/sans contrast, no clipping or horizontal
-  overflow at 320px, success receipt distinguishes saved state clearly.
+  the agent. Observed: clear hierarchy, no clipping or horizontal overflow at 320px, success
+  receipt distinguishes saved state clearly.
+- Full gate rerun after the redesign (2026-12-26): format:check, lint, typecheck, build,
+  test:unit (83), test:integration (80), test:e2e (29), test:a11y (10), security:audit (0
+  vulnerabilities), security:secrets (112 files, 0 findings), validate:scaffold (160 checks) all
+  exit 0; `validate:release` remains fail-closed (exit 1) as designed. No regressions observed.
 - This is a developer self-review, not independent design acceptance.
 
 ## 4. Production-like local smoke test (summary)
@@ -79,11 +90,12 @@ invalid `limit=0` 400, server logs free of payloads/paths. This is not staging/p
 
 - Unit (83): `contracts.test.ts` (5), `product-contracts.test.ts`, `feedback-service.test.ts`,
   `env.test.ts`, `web-foundation.test.ts` (formatting/router/view-state/validation/ApiError).
-- Integration (80): `system.test.ts`, `events.test.ts`, `feedback.test.ts`, `database.test.ts`.
+- Integration (84): `system.test.ts` (9, incl. security headers), `events.test.ts`,
+  `feedback.test.ts`, `database.test.ts`, `logging.test.ts` (1, log redaction).
 - E2E (29): `smoke.spec.ts` (2), `navigation.spec.ts` (6), `feedback.spec.ts` (15),
   `review.spec.ts` (6 incl. hostile text + 320px long comments).
-- Accessibility (10): shell smoke (1) + pages/states scans (9) in
-  `tests/accessibility/{smoke,pages}.spec.ts`.
+- Accessibility (12): shell smoke (1) + pages/states scans (9) + reduced-motion and 200%-zoom
+  reflow (2) in `tests/accessibility/{smoke,pages}.spec.ts`.
 - Browser isolation: `playwright.config.ts` (`workers: 1`, `fullyParallel: false`),
   `tests/support/e2e-server.mjs` removes stale temp SQLite/WAL/SHM before booting the built API;
   `tests/support/e2e-helpers.ts` provides API seeding/intercept helpers.
@@ -95,12 +107,12 @@ deployment/roadmap docs, `memory.md`, `decision.md`) was updated after the first
 the full gate was rerun and the final numbers are recorded here:
 
 - format:check exit 0; lint exit 0; typecheck exit 0; build exit 0.
-- test:unit: 5 files / 83 passed; test:integration: 4 files / 80 passed; test:e2e: 29 passed;
-  test:a11y: 10 passed.
-- security:audit: `found 0 vulnerabilities`; security:secrets: PASS (inspected 102 text files, 6
-  rules, 0 findings).
+- test:unit: 5 files / 83 passed; test:integration: 5 files / 84 passed; test:coverage: 167 passed
+  with 91.98% line coverage (≥80% thresholds); test:e2e: 29 passed; test:a11y: 12 passed.
+- security:audit: `found 0 vulnerabilities`; security:secrets: PASS (6 rules, 0 findings).
 - validate:scaffold: 160 checks passed, 0 failed.
 - db:migrate/db:seed on fresh temp DB: exit 0 (applied 2 migrations; inserted 4 seeds).
+- Local backup/restore drill on temp SQLite DB: PASS (`docs/evidence/backup-restore-drill.md`).
 - validate:release: exit 1 — missing `docs/evidence/g6-owner-authorization.md` (fail-closed,
   expected).
 
@@ -114,12 +126,13 @@ the full gate was rerun and the final numbers are recorded here:
   no production deployment; `docs/evidence/g6-owner-authorization.md` intentionally absent.
 - **Production review route is unusable (403)** until ADR-005 mechanism is designed, implemented,
   and tested; this is intentional fail-closed behavior, not a complete feature.
-- **Coverage target (≥80% lines for core validators/services)** is not measured: no coverage
-  provider configured. Test breadth is broad but coverage is unproven.
+- **Coverage target met for core modules** (91.98% lines, ≥80% thresholds enforced); browser
+  DOM/fetch modules remain covered by Playwright e2e rather than Vitest coverage.
 - **Throttle** is per-process in-memory without `trust proxy` configuration; resets on restart.
-- **No automated log-content test**, **no security headers middleware**, **heuristic-only secret
-  scan**, **no remote CI/dependency monitoring**, **uncertain network retries may duplicate rows
-  (no idempotency keys)**.
+- **Heuristic-only secret scan**, **no remote CI/dependency monitoring**, **uncertain network
+  retries may duplicate rows (no idempotency keys)**. Security headers middleware and automated
+  log-content assertions are implemented; platform TLS/proxy hardening remains a G6 deployment
+  item.
 - **Formal gate acceptance:** G0–G5 artifacts are recorded, but owner/QA gate sign-off is not
   separately documented; Levels 2–5 were implemented under the owner's pasted task-list
   authorization to build/test locally, not to deploy.

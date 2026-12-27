@@ -5,7 +5,7 @@ approach, rationale/trade-offs, impact, owner, evidence, follow-up. All initial 
 **Proposed**; the G0 scaffold implements the recommended defaults so the repository is runnable,
 but the owner must accept or change them before the corresponding implementation level begins.
 
-Last updated: 2026-12-25
+Last updated: 2026-12-27
 
 ---
 
@@ -23,10 +23,14 @@ Last updated: 2026-12-25
   3. Separate frontend/backend repositories.
 - **Chosen approach:** Option 1. npm workspaces: `apps/web` (Vite 8, vanilla TS),
   `apps/api` (Express 5, TS, ESM), `packages/contracts` (Zod 4 schemas/types). Node.js 22.23.2
-  pinned via `.node-version` and `engines`.
+  pinned via `.node-version` and `engines`. The web UI uses locally bundled Inter Variable
+  (`@fontsource-variable/inter`), Lucide SVG icons (`lucide`), vendored Unsplash-licensed event
+  photos, and vanilla TypeScript ports of React Bits-style motion (aurora hero, blur-in words,
+  pointer spotlight, scroll reveal) — no React/Tailwind runtime migration (see decision log).
 - **Rationale / trade-offs:** Smallest stack satisfying the scope, clear separation of transport,
   business rules, and persistence, low framework overhead for teaching. Trade-off: no React
-  component ecosystem; shared contracts must be built before consumers.
+  component ecosystem (React Bits patterns are ported to vanilla TS); shared contracts must be
+  built before consumers.
 - **Impact:** Repository structure, scripts, CI workflow, and all later code.
 - **Owner:** Product & Architecture Lead; acceptance by project owner.
 - **Evidence:** `package.json`, workspace `package.json` files, `docs/SCAFFOLD_VALIDATION.md`.
@@ -218,6 +222,28 @@ Last updated: 2026-12-25
   driver and verified with Node 22.23.2 in this workspace; migrations, seeds, FK pragma, constraints
   and restart persistence tests implemented at L3. Recorded in ADR-002 above; owner acceptance of
   the ADR register remains pending.
+- **2026-12-25 — Modern event-tech SaaS UI redesign (owner request).** Replaced the warm paper /
+  serif editorial design with a clean, card-based Inter + indigo (`#4F46E5`) interface across Home,
+  Events, Feedback, Review, Not-found, and the sticky shell/nav. Added `@fontsource-variable/inter`,
+  `lucide`, and four locally vendored Unsplash-licensed event photos (`references/event-image-credits.md`).
+  React Bits-inspired effects (Aurora backdrop, BlurText heading, SpotlightCard pointer glow,
+  ScrollVelocity-free one-shot reveal) were implemented in vanilla TS under
+  `apps/web/src/components/` to stay within the approved Vite + vanilla TS stack (ADR-001); no
+  React/Tailwind migration or external runtime CDN. Redundant technical copy was condensed while
+  retaining demo/privacy disclosures and all test-targeted IDs, labels, routes, and behaviors;
+  Motion is transform/filter/background-only and disabled under `prefers-reduced-motion`. The
+  existing backend APIs, database schemas, validation, and routing are unchanged; G6 remains
+  blocked on ADR-005/ADR-007.
+- **2026-12-27 — G6 preparation (owner-independent hardening) completed locally.** Implemented
+  baseline security response headers (`apps/api/src/middleware/security-headers.ts`: CSP,
+  `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, conditional
+  HSTS), Vitest v8 coverage instrumentation with ≥80% thresholds on core contracts/validators/
+  services/middleware/persistence (`npm run test:coverage`: 91.98% lines), automated log-redaction
+  and header integration tests, `prefers-reduced-motion` emulation and 200%-zoom reflow a11y tests,
+  and a local SQLite backup/restore drill (`docs/evidence/backup-restore-drill.md`). No owner-only
+  decisions were made: ADR-005 (reviewer access/privacy/retention) and ADR-007 (hosting/TLS/proxy/
+  backup policy) stay Proposed, no staging or production deployment occurred, and
+  `npm run validate:release` stays fail-closed.
 
 ---
 
