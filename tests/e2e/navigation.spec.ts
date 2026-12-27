@@ -190,4 +190,38 @@ test.describe('home, navigation, and events', () => {
     );
     await expect(page.locator('article.event-row')).toHaveCount(0);
   });
+
+  test('mobile view uses a hamburger menu with keyboard dismissal', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto('/#/home');
+
+    const toggle = page.locator('#nav-toggle');
+    const nav = page.getByRole('navigation', { name: 'Primary' });
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toHaveAttribute('aria-label', 'Open menu');
+    await expect(nav).toBeHidden();
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle).toHaveAttribute('aria-label', 'Close menu');
+    await expect(nav.getByRole('link', { name: 'Events' })).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
+
+    await page.keyboard.press('Escape');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(nav).toBeHidden();
+    await expect(toggle).toBeFocused();
+
+    await toggle.click();
+    await nav.getByRole('link', { name: 'Events' }).click();
+    await expect(page).toHaveURL(/#\/events$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Events' })).toBeFocused();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(nav).toBeHidden();
+  });
 });

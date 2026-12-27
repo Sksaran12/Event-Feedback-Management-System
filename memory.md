@@ -208,6 +208,11 @@
   confirmed 201 alongside the inline receipt; focus stays on `#feedback-success` and dismissal
   returns focus there. Styled in `frontend/src/styles/feedback.css` with reduced-motion support.
   E2E 30/30, a11y 12/12 pass; `docs/TEST_PLAN.md` and evidence docs updated.
+- **Mobile hamburger menu (2026-12-27):** at ≤640px, `#nav-toggle` with `Menu`/`X` Lucide icons
+  discloses the Primary nav via `.primary-nav.is-open` (CSS-only mobile visibility so desktop nav
+  stays inline); `aria-expanded`/`aria-controls`, Escape/outside-click/route-change dismissal, and
+  focus return implemented in `frontend/src/main.ts`, styled in `frontend/src/styles/tokens.css`.
+  E2E 31/31, a11y 13/13 pass.
 
 ## Known conventions and constraints
 

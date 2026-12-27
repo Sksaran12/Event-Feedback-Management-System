@@ -450,7 +450,16 @@ test.describe('feedback form responsive layout', () => {
       await page.goto('/#/home');
       await expect(page.locator('#api-status')).toContainText('API connected');
       expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
-      await expect(nav.getByRole('link', { name: 'Review' })).toBeVisible();
+      if (viewport.label === '320px') {
+        const toggle = page.locator('#nav-toggle');
+        await expect(toggle).toBeVisible();
+        await toggle.click();
+        await expect(nav.getByRole('link', { name: 'Review' })).toBeVisible();
+        expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+        await page.keyboard.press('Escape');
+      } else {
+        await expect(nav.getByRole('link', { name: 'Review' })).toBeVisible();
+      }
 
       await page.goto('/#/events');
       await expect(page.locator('article.event-row')).toHaveCount(4);

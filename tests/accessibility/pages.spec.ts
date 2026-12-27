@@ -244,6 +244,19 @@ test.describe('Reduced motion and zoom/reflow', () => {
     await expectNoAxeViolations(page);
   });
 
+  test('mobile hamburger menu has no axe violations when expanded', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 320, height: 800 } });
+    const page = await context.newPage();
+    try {
+      await page.goto('/#/home');
+      await page.getByRole('button', { name: 'Open menu' }).click();
+      await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
+      await expectNoAxeViolations(page);
+    } finally {
+      await context.close();
+    }
+  });
+
   test('200% zoom equivalent viewport reflows without overflow or axe violations', async ({
     browser,
   }) => {

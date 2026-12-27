@@ -23,7 +23,17 @@
             <span class="brand-sub">Management System</span>
           </span>
         </a>
-        <nav class="primary-nav" aria-label="Primary">
+        <button
+          class="nav-toggle"
+          type="button"
+          id="nav-toggle"
+          aria-label="Open menu"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+        >
+          <span data-lucide="Menu" class="icon"></span>
+        </button>
+        <nav class="primary-nav" id="primary-nav" aria-label="Primary">
           <ul class="nav-list">
             <li>
               <a class="nav-link" href="#/home" data-route="home">
