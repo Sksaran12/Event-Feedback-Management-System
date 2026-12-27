@@ -203,6 +203,12 @@
 - **Note:** Ignored build artifacts in old `apps/` and `packages/` folders may remain locally
   while another session's dev servers hold file locks; they are Git-ignored and unused.
 
+- **Success popup (2026-12-27):** `frontend/src/components/toast.ts` adds an accessible,
+  dismissible `#feedback-success-toast` (`role="status"`, `aria-live="polite"`) displayed after a
+  confirmed 201 alongside the inline receipt; focus stays on `#feedback-success` and dismissal
+  returns focus there. Styled in `frontend/src/styles/feedback.css` with reduced-motion support.
+  E2E 30/30, a11y 12/12 pass; `docs/TEST_PLAN.md` and evidence docs updated.
+
 ## Known conventions and constraints
 
 - Node pinned to `22.23.2` in `.node-version` and `package.json#engines`.

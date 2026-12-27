@@ -161,6 +161,24 @@ test.describe('feedback form', () => {
     await expect(firstCard).toContainText('Excellent');
   });
 
+  test('successful submit shows a dismissible popup message', async ({ page }) => {
+    await page.goto('/#/feedback');
+    await page.locator('#feedback-event').selectOption('evt-seed-001');
+    await page.locator('#feedback-rating-4').check();
+    await page.locator('#feedback-comment').fill('Popup confirmation check.');
+    await page.getByRole('button', { name: SEND_LABEL }).click();
+
+    const toast = page.locator('#feedback-success-toast');
+    await expect(toast).toBeVisible();
+    await expect(toast).toContainText('Feedback saved');
+    await expect(toast).toContainText('record #');
+    await expect(page.locator('#feedback-success')).toBeFocused();
+
+    await toast.getByRole('button', { name: 'Dismiss notification' }).click();
+    await expect(toast).toHaveCount(0);
+    await expect(page.locator('#feedback-success')).toBeFocused();
+  });
+
   test('editing clears the success receipt and Clear form resets the form', async ({ page }) => {
     await page.goto('/#/feedback');
     await page.locator('#feedback-event').selectOption('evt-seed-003');

@@ -25,7 +25,7 @@ All commands were run from the repository root with Node 22.23.2 / npm 11.6.2; `
 | G5-04 | `npm run build` | 0 | contracts + API `tsc`; Vite production build emitted `frontend/dist` |
 | G5-05 | `npm run test:unit` | 0 | Vitest 5.1.2: 5 files, 83/83 tests passed |
 | G5-06 | `npm run test:integration` | 0 | Vitest: 5 files, 84/84 tests passed (added security headers + log redaction) |
-| G5-07 | `npm run test:e2e` | 0 | Playwright 1.66.1: 29/29 tests passed against built app + fresh temp SQLite DB |
+| G5-07 | `npm run test:e2e` | 0 | Playwright 1.66.1: 30/30 tests passed against built app + fresh temp SQLite DB |
 | G5-08 | `npm run test:a11y` | 0 | Playwright + axe-core 4.14.1: 12/12 tests passed, zero automatically detectable violations (incl. reduced motion + 200% zoom) |
 | G5-15 | `npm run test:coverage` | 0 | Vitest v8: 91.98% lines, 92.08% statements, 93.93% functions; ≥80% thresholds enforced on core modules |
 | G5-09 | `npm run security:audit` | 0 | `found 0 vulnerabilities` |
@@ -92,8 +92,8 @@ invalid `limit=0` 400, server logs free of payloads/paths. This is not staging/p
   `env.test.ts`, `web-foundation.test.ts` (formatting/router/view-state/validation/ApiError).
 - Integration (84): `system.test.ts` (9, incl. security headers), `events.test.ts`,
   `feedback.test.ts`, `database.test.ts`, `logging.test.ts` (1, log redaction).
-- E2E (29): `smoke.spec.ts` (2), `navigation.spec.ts` (6), `feedback.spec.ts` (15),
-  `review.spec.ts` (6 incl. hostile text + 320px long comments).
+- E2E (30): `smoke.spec.ts` (2), `navigation.spec.ts` (6), `feedback.spec.ts` (16, incl. dismissible
+  success popup), `review.spec.ts` (6 incl. hostile text + 320px long comments).
 - Accessibility (12): shell smoke (1) + pages/states scans (9) + reduced-motion and 200%-zoom
   reflow (2) in `tests/accessibility/{smoke,pages}.spec.ts`.
 - Browser isolation: `playwright.config.ts` (`workers: 1`, `fullyParallel: false`),
@@ -108,7 +108,7 @@ the full gate was rerun and the final numbers are recorded here:
 
 - format:check exit 0; lint exit 0; typecheck exit 0; build exit 0.
 - test:unit: 5 files / 83 passed; test:integration: 5 files / 84 passed; test:coverage: 167 passed
-  with 91.98% line coverage (≥80% thresholds); test:e2e: 29 passed; test:a11y: 12 passed.
+  with 91.98% line coverage (≥80% thresholds); test:e2e: 30 passed; test:a11y: 12 passed.
 - security:audit: `found 0 vulnerabilities`; security:secrets: PASS (6 rules, 0 findings).
 - validate:scaffold: 160 checks passed, 0 failed.
 - db:migrate/db:seed on fresh temp DB: exit 0 (applied 2 migrations; inserted 4 seeds).

@@ -17,6 +17,7 @@ usability review was NOT performed and remains an open G5/G6 item.**
 | Automated WCAG rules | `npm run test:a11y` (Playwright 1.66.1 + axe-core 4.14.1) — 12 tests in `tests/accessibility/smoke.spec.ts` and `tests/accessibility/pages.spec.ts` | Exit 0, 12/12 passed, zero automatically detectable violations on: shell/home after API resolves; events list, events error and empty states; feedback initial and client validation error; feedback pending and saved receipt; feedback events-load failure and submit network failure; review list with saved feedback; review error and empty (all-events + filtered) states; not-found; reduced-motion state; 200%-zoom equivalent viewport across all routes. |
 | Keyboard/skip link | `tests/e2e/smoke.spec.ts` (`Tab` → skip link focused → Enter → `main` focused) | Passed (automated). |
 | Route focus + active nav | `tests/e2e/navigation.spec.ts`: nav switching Home→Events→Feedback→Review→Home asserts focus moves to page `h1`, route announcer text updates, `aria-current="page"` follows active link | Passed (automated). |
+| Success popup | `frontend/src/components/toast.ts` renders `#feedback-success-toast` after a confirmed 201 with `role="status"`, `aria-live="polite"`, `aria-atomic="true"`, and a labelled dismiss button; it does not steal focus from `#feedback-success`, dismissal returns focus there, and the axe scan covers it in the saved-receipt state. | Passed (automated e2e + axe). |
 | Form labels & error association | `tests/e2e/feedback.spec.ts`: empty submit → `#feedback-error-summary` (role=alert, tabindex=-1) is focused with heading and 3 links; links focus event select, first rating radio, and comment textarea without changing route; inline errors visible; `aria-invalid="true"` on invalid fields; counter text `N / 1,000 characters` | Passed (automated). |
 | Error announcement / focus on server failures | `tests/e2e/feedback.spec.ts`: `#feedback-submit-error` and `#feedback-pending` focused; error panel headings focused on events/review load failures; `#review-more-error` focused after failed pagination | Passed (automated). |
 | Pending state disclosure | `tests/e2e/feedback.spec.ts`: while POST pending, submit text `Sending feedback…`, all controls disabled, `#feedback-pending` status visible/focused, form `aria-busy="true"` | Passed (automated). |
@@ -48,7 +49,7 @@ usability review was NOT performed and remains an open G5/G6 item.**
 
 ## 3. Disposition
 
-- Automated evidence: PASS (`npm run test:a11y` 12/12, `npm run test:e2e` 29/29 on 2026-12-27; see
+- Automated evidence: PASS (`npm run test:a11y` 12/12, `npm run test:e2e` 30/30 on 2026-12-27; see
   `docs/evidence/g5-acceptance-report.md`).
 - Manual review status: **developer self-review recorded; independent human audit NOT done.**
 - Follow-up owner: UI/UX & Accessibility Engineer / QA before G6 production release.

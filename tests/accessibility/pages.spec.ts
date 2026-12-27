@@ -99,6 +99,7 @@ test.describe('Level 4 accessibility scans', () => {
 
     await expect(page.locator('#feedback-success')).toBeVisible();
     await expect(page.locator('#feedback-success')).toBeFocused();
+    await expect(page.locator('#feedback-success-toast')).toBeVisible();
     await expectNoAxeViolations(page);
   });
 

@@ -8,6 +8,7 @@ import {
 } from '@event-feedback/contracts';
 import { icon, type IconName } from '../components/icons';
 import { focusPanelHeading, renderErrorPanel, renderLoadingPanel } from '../components/states';
+import { renderSuccessToast } from '../components/toast';
 import {
   validateFeedbackDraft,
   type FeedbackDraft,
@@ -535,6 +536,17 @@ function buildFeedbackForm(events: readonly Event[], initialEventId: string): HT
       clearFieldErrors();
       const success = showSuccess(receipt);
       messages.replaceChildren(success);
+      messages.append(
+        renderSuccessToast({
+          title: 'Feedback saved',
+          message: `Thank you — your feedback was saved as record #${receipt.id}.`,
+          onDismiss: () => {
+            if (success.isConnected) {
+              success.focus();
+            }
+          },
+        }),
+      );
       success.focus();
     } catch (error) {
       if (!form.isConnected) {

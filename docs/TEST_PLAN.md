@@ -83,6 +83,7 @@ Vitest. Measured result: **91.98% lines, 92.08% statements, 93.93% functions** (
 |---|---|---|---|
 | L4-E01–E03 | `tests/e2e/feedback.spec.ts` | Empty submit → focused error summary (3 links) + inline errors + `aria-invalid`, no POST; summary links focus fields without route change; whitespace-only and 1,001-char comment rejected, exactly 1,000 trimmed chars accepted and saved trimmed | FR-03, FR-10 |
 | L4-E04 | `tests/e2e/feedback.spec.ts` | Full flow Home → Events → Give feedback → valid submit sends exactly one POST, shows focused success receipt only after 201 (Event/Rating/Comment/Saved time), form clears, receipt links to review with record visible | FR-03, FR-05, FR-08 |
+| L4-E04b | `tests/e2e/feedback.spec.ts` | Confirmed save shows a dismissible success popup (`role="status"`, `aria-live="polite"`) with "Feedback saved" and record number without stealing focus; dismiss restores focus to the inline receipt | FR-03, FR-08, FR-10 |
 | L4-E05 | `tests/e2e/feedback.spec.ts` | Editing clears stale success receipt; Clear form resets fields/counter/messages/focus | FR-03 |
 | L4-E06 | `tests/e2e/feedback.spec.ts` | Server 404 `UNKNOWN_EVENT` mapped to event field; 400 `VALIDATION_ERROR` server `fieldErrors` shown; retry succeeds; values kept | FR-05, FR-09 |
 | L4-E07–E08 | `tests/e2e/feedback.spec.ts` | 429 `RATE_LIMITED` message + retry; network abort → focused error with values retained, retry saves; form usable again | FR-09 |

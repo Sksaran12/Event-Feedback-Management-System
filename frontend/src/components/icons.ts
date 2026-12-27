@@ -25,6 +25,7 @@ import {
   ShieldCheck,
   Sparkles,
   Star,
+  X,
   type IconNode,
 } from 'lucide';
 
@@ -55,6 +56,7 @@ const ICONS = {
   ShieldCheck,
   Sparkles,
   Star,
+  X,
 } satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICONS;
