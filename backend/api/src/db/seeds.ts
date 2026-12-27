@@ -30,6 +30,14 @@ export function runSeeds(
   db: SqliteDatabase,
   events: readonly Event[] = loadSeedEvents(),
 ): SeedResult {
+  // Read-only check first: when an already-seeded database is merely being viewed
+  // by another tool (e.g. DB Browser for SQLite), startup needs no write lock.
+  const exists = db.prepare('SELECT 1 FROM events WHERE id = ?');
+  const missing = events.filter((event) => exists.get(event.id) === undefined);
+  if (missing.length === 0) {
+    return { inserted: 0, skipped: events.length };
+  }
+
   const insert = db.prepare(`
     INSERT INTO events (id, title, description, event_date)
     VALUES (@id, @title, @description, @eventDate)
@@ -50,6 +58,6 @@ export function runSeeds(
     }
     return inserted;
   });
-  const inserted = insertAll(events);
+  const inserted = insertAll(missing);
   return { inserted, skipped: events.length - inserted };
 }

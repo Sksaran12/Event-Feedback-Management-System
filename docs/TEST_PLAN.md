@@ -26,7 +26,7 @@ Coverage target: ≥80% line coverage for core validators/services. Instrumented
 `backend/contracts/src`, `backend/api/src/{config,db,middleware,repositories,services}`, and
 `frontend/src/features`. Browser DOM/fetch modules (`frontend/src/lib/dom.ts`,
 `frontend/src/services/api.ts`, pages, components) are exercised by Playwright e2e/a11y rather than
-Vitest. Measured result: **91.98% lines, 92.08% statements, 93.93% functions** (see
+Vitest. Measured result: **92.11% lines, 92.24% statements, 94.11% functions** (see
 `docs/evidence/g5-acceptance-report.md`).
 
 ## 2. G0 scaffold smoke tests (implemented, still passing)
@@ -73,7 +73,7 @@ Vitest. Measured result: **91.98% lines, 92.08% statements, 93.93% functions** (
 
 | Test ID | File | What it proves | FR |
 |---|---|---|---|
-| L3-I01 | `tests/integration/database.test.ts` | `runMigrations` creates `schema_migrations`/tables/indexes; repeat run applies nothing; `runSeeds` idempotent (4 inserted then 0 inserted/4 skipped); FK pragma ON and direct invalid FK insert fails; CHECK constraints reject non-integer/out-of-range rating, blank whitespace comment, overlong comment | FR-06 |
+| L3-I01 | `tests/integration/database.test.ts` | `runMigrations` creates `schema_migrations`/tables/indexes; repeat run applies nothing; `runSeeds` idempotent (4 inserted then 0 inserted/4 skipped, no write transaction when already seeded); FK pragma ON and direct invalid FK insert fails; CHECK constraints reject non-integer/out-of-range rating, blank whitespace comment, overlong comment | FR-06 |
 | L3-I02 | `tests/integration/database.test.ts` | Restart persistence: insert feedback into a temp file DB, close app/connection, reopen same file, record still listed; `:memory:` and per-test temp directory isolation | FR-06 |
 | L3-I03 | `db:migrate` / `db:seed` CLIs | Fresh temp DB: migrate applies `0001`/`0002`, rerun applies none; seed inserts 4, rerun skips 4 (actual output recorded in evidence) | FR-06 |
 

@@ -81,6 +81,14 @@ Local demo review requires non-production mode (`NODE_ENV=development` or `test`
 | `npm run validate:scaffold` | Validate required paths, manifests, script links, docs, Git hygiene |
 | `npm run validate:release` | Fail-closed release evidence check (expected to fail until G6 authorization) |
 
+If `npm run dev` reports `'concurrently' is not recognized`, dev dependencies were pruned from
+`node_modules`; restore them with `npm install --include=dev` (or `npm ci`). On Windows without
+Visual Studio C++ build tools, if `better-sqlite3` fails to build, run
+`npm install --include=dev --ignore-scripts` to use its bundled prebuilt binary. If a fresh
+database is being created, close DB Browser for SQLite (or any other SQLite writer) first so it
+does not hold a lock during the initial seed write; an already-seeded database can be browsed while
+the dev server runs.
+
 All gate commands (including `db:migrate`/`db:seed`) are registered in `Test.lint`. Run
 `npm run build` before `test:e2e`/`test:a11y` when frontend sources changed. Browser suites start
 their own server on port 3001 and use a fresh temp SQLite database under the OS temp directory

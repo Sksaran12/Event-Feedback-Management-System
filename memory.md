@@ -213,6 +213,15 @@
   stays inline); `aria-expanded`/`aria-controls`, Escape/outside-click/route-change dismissal, and
   focus return implemented in `frontend/src/main.ts`, styled in `frontend/src/styles/tokens.css`.
   E2E 31/31, a11y 13/13 pass.
+- **Dev startup fix (2026-12-27):** `npm run dev` failed with `'concurrently' is not recognized`
+  because root devDependencies had been pruned from `node_modules`; restored via
+  `npm install --include=dev --ignore-scripts` (avoids a `better-sqlite3` node-gyp rebuild that
+  needs Visual Studio C++ tools on Windows; bundled prebuild loads cleanly). Also added a read-only
+  pre-check in `backend/api/src/db/seeds.ts` so startup does not open a write transaction when all
+  seed events already exist — this lets `npm run dev` start even while DB Browser for SQLite is
+  viewing an already-seeded database. Verified `npm run dev`: `localhost:5173` 200,
+  `localhost:5173/api/events` 200, `127.0.0.1:3001/api` 200; coverage 168 tests / 92.11% lines,
+  E2E 31/31, a11y 13/13 pass. Documented in `README.md`.
 
 ## Known conventions and constraints
 

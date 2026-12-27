@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   MAX_COMMENT_LENGTH,
   feedbackListResponseSchema,
@@ -154,6 +154,15 @@ describe('deterministic seed events', () => {
       title: string;
     };
     expect(row.title).toBe('Organizer-renamed event');
+  });
+
+  it('does not start a write transaction when all seed events already exist', () => {
+    const fixture = track(createDatabaseFixture({ seed: false }));
+    expect(runSeeds(fixture.db)).toEqual({ inserted: 4, skipped: 0 });
+    const transactionSpy = vi.spyOn(fixture.db, 'transaction');
+    expect(runSeeds(fixture.db)).toEqual({ inserted: 0, skipped: 4 });
+    expect(transactionSpy).not.toHaveBeenCalled();
+    transactionSpy.mockRestore();
   });
 });
 

@@ -27,7 +27,7 @@ All commands were run from the repository root with Node 22.23.2 / npm 11.6.2; `
 | G5-06 | `npm run test:integration` | 0 | Vitest: 5 files, 84/84 tests passed (added security headers + log redaction) |
 | G5-07 | `npm run test:e2e` | 0 | Playwright 1.66.1: 31/31 tests passed against built app + fresh temp SQLite DB |
 | G5-08 | `npm run test:a11y` | 0 | Playwright + axe-core 4.14.1: 13/13 tests passed, zero automatically detectable violations (incl. mobile hamburger menu, reduced motion + 200% zoom) |
-| G5-15 | `npm run test:coverage` | 0 | Vitest v8: 91.98% lines, 92.08% statements, 93.93% functions; ≥80% thresholds enforced on core modules |
+| G5-15 | `npm run test:coverage` | 0 | Vitest v8: 92.11% lines, 92.24% statements, 94.11% functions; ≥80% thresholds enforced on core modules |
 | G5-09 | `npm run security:audit` | 0 | `found 0 vulnerabilities` |
 | G5-10 | `npm run security:secrets` | 0 | Baseline secret scan passed, 0 findings (file count updated after final doc pass — see §6) |
 | G5-11 | `npm run validate:scaffold` | 0 | Scaffold validation passed (counts noted in §6 after final doc pass) |
@@ -109,7 +109,7 @@ the full gate was rerun and the final numbers are recorded here:
 
 - format:check exit 0; lint exit 0; typecheck exit 0; build exit 0.
 - test:unit: 5 files / 83 passed; test:integration: 5 files / 84 passed; test:coverage: 167 passed
-  with 91.98% line coverage (≥80% thresholds); test:e2e: 31 passed; test:a11y: 13 passed.
+  with 92.11% line coverage (≥80% thresholds); test:e2e: 31 passed; test:a11y: 13 passed.
 - security:audit: `found 0 vulnerabilities`; security:secrets: PASS (6 rules, 0 findings).
 - validate:scaffold: 160 checks passed, 0 failed.
 - db:migrate/db:seed on fresh temp DB: exit 0 (applied 2 migrations; inserted 4 seeds).
